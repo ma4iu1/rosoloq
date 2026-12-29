@@ -41,8 +41,14 @@ meter{width:55%;height:.5rem;vertical-align:middle;margin-right:.4rem}
 #tabs{gap:.25rem;margin:1rem 0}#tabs button{background:none;color:var(--ink);opacity:.6;padding:.4rem .6rem;border-bottom:2px solid transparent}#tabs button[aria-pressed=true]{opacity:1;border-color:var(--gold)}
 #mplayers,#mtier{background:none;color:var(--ink);opacity:.5;font-size:2rem;padding:0 .5rem 0 0}#mplayers[aria-pressed=true],#mtier[aria-pressed=true]{opacity:1}
 .tier{display:flex;gap:1rem;margin:1rem 0}.tier>strong{font:700 4rem/1 'Barlow Condensed',sans-serif;width:2.5rem}.tier div{display:flex;flex-wrap:wrap;gap:.5rem}
-.tier button{width:5.5rem;height:5.5rem;background:var(--card);color:var(--ink);font-size:1rem;overflow:hidden;overflow-wrap:anywhere;border:2px solid var(--line)}.tier button[aria-pressed=true]{border-color:var(--ink)}
+.tier button{width:5.5rem;min-height:5.5rem;background:var(--card);color:var(--ink);font-size:1rem;overflow:hidden;overflow-wrap:anywhere;border:2px solid var(--line)}.tier button[aria-pressed=true]{border-color:var(--ink)}
 .lane{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-content:start;align-items:center;text-align:left}.lane>svg{grid-row:span 2;width:40px;height:40px;margin:0!important}.lane b{line-height:1}.lane button{grid-column:1/-1;margin-top:.75rem}.lane.full b,.lane.full>svg{color:#47557d}
+#ladder li:not(.empty),#stats li:not(.empty),#podium>div{cursor:pointer}
+.tiles{display:flex;flex-wrap:wrap;gap:.75rem}.tiles>div{background:var(--card);border:1px solid var(--line);padding:.6rem .8rem;min-width:7rem}.tiles strong,.tiles small{display:block}
+.g{color:#3fd08f}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.5rem}.pair{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.75rem;margin-top:.75rem;overflow-wrap:anywhere}
+.tiles.last>div{cursor:pointer;text-align:center;border-bottom:4px solid #3fd08f}.tiles.last>div.loss{border-bottom-color:#f4585c}.tiles.last small{font-size:1rem;font-weight:600}
+summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.icons img,.icons i{width:28px;height:34px;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#39425c;display:grid;place-items:center;font-style:normal;font-size:.75rem}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.9rem .5rem;align-items:center;margin-top:.75rem;overflow-wrap:anywhere}.score .right{flex-direction:row-reverse;text-align:right}.score .side{font-weight:700}.who{display:flex;gap:.6rem;align-items:center;min-width:0}.who>div{min-width:0}.who strong,.who small{display:block}.who strong{font-size:1.25rem}.pic{width:clamp(36px,10vw,64px);aspect-ratio:1;flex:none;object-fit:cover;background:#39425c;display:grid;place-items:center;font-style:normal}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -91,14 +97,16 @@ meter{width:55%;height:.5rem;vertical-align:middle;margin-right:.4rem}
 <p id="amsg" role="status"></p>
 <div id="apps" hidden><h2>Applications</h2><p>Approve or revoke here.</p><ul></ul></div>
 </div>
+<div id="page-player" hidden></div>
 <div id="page-rules" hidden>
 <h1>Rules</h1>
 <h2>Joining</h2><p>Apply with your Riot ID, rank and two lanes. Once the organiser approves you, you play under your Riot ID. Take a seat in any lane with space.</p>
 <h2>The game</h2><p>Ten players, two per lane. The organiser draws two teams that are close on MMR, then records the winner, champions, KDA and MVP.</p>
-<h2>MMR</h2><p>Everyone starts at 1500. Between even teams a win is +20 and a loss is -20. Beating a stronger team earns more, and losing to a weaker one costs more. MVP is shown on Stats and doesn’t change MMR.</p>
+<h2>MMR</h2><p>Everyone starts at 1500. Each player’s change depends on their own MMR against the enemy team’s average. Level with them, a win is +20 and a loss is -20. Below them you win more and lose less; above them you win less and lose more. MVP is shown on Stats and doesn’t change MMR.</p>
 <h2>Ranks</h2><p>Rookie: under 1450<br>Brawler: 1450<br>Contender: 1500<br>Veteran: 1550<br>Elite: 1600<br>Champion: 1650<br>Legend: 1700</p>
 <h2>Fair play</h2><p>Show up if you take a seat, play your lane and keep it friendly.</p>
 </div>
+<p style="font-size:.75rem;opacity:.6;margin-top:3rem">Inhouse pe budget is a fan project using assets owned by Riot Games under the “Legal Jibber Jabber” policy. Riot Games does not endorse or sponsor it.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -133,7 +141,7 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
 const filter=()=>{const q=document.getElementById("find").value.trim().toLowerCase();document.querySelectorAll("#ladder li").forEach(li=>li.hidden=!(li.dataset.name||"").includes(q))};
 document.getElementById("find").oninput=filter;
 new MutationObserver(filter).observe(document.getElementById("ladder"),{childList:true});
-const show=()=>{const v=["#ladder","#stats","#apply","#rules"].includes(location.hash)?location.hash:"#play";["play","ladder","stats","apply","rules"].forEach(p=>document.getElementById("page-"+p).hidden=v!=="#"+p);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash===v))};
+const show=()=>{const v=["#ladder","#stats","#apply","#rules"].includes(location.hash)?location.hash:location.hash.startsWith("#player=")?"#player":"#play";["play","ladder","stats","apply","rules","player"].forEach(p=>document.getElementById("page-"+p).hidden=v!=="#"+p);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash===v))};
 addEventListener("hashchange",show);show();
 const roles=["Baron","Jungle","Mid","Dragon","Support"],$=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll("[data-lane]")];
@@ -148,12 +156,7 @@ function render(){
   myName=(approved[me]||{}).name||"";$("who").hidden=!myName;$("who").textContent="Playing as "+myName;
   const all=[...(game.games||[])];
   if(game.teams)all.unshift({no:all.length?all[0].no+1:1,teams:game.teams,mmr:game.mmr});
-  $("games").replaceChildren(...(all.length?all.map(g=>{
-    const d=el("details",""),h=el("summary",""),state=el("strong",g.win===undefined?"● Live":(g.win?"Red won":"Blue won"));
-    state.className=g.win===0?"b":"r";
-    const bl=el("span","Blue "+g.mmr[0]),rd=el("span","Red "+g.mmr[1]);bl.className="b";rd.className="r";
-    h.append(state,el("span","Game "+g.no),bl,rd,el("span",g.at?new Date(g.at).toLocaleDateString():""));
-    d.append(h,...g.teams.map((t,i)=>el("div",(i?"Red: ":"Blue: ")+t.list.map(x=>x.name).join(", "))));return d}):[el("p","No games yet.")]));
+  $("games").replaceChildren(...(all.length?all.slice(0,30).map(row):[el("p","No games yet.")]));
   const seated=roles.flatMap(inLane),mine=players.find(p=>p.id===me);
   const need=roles.filter(r=>inLane(r).length<2);$("count").textContent=seated.length+" of 10 seated"+(need.length?" · needs "+need.join(", ").replace(/, (?=[^,]*$)/," and "):"");
   $("draw").disabled=!ready||seated.length<10;
@@ -172,12 +175,13 @@ function render(){
     b.onclick=()=>{
       b.disabled=true;
       const avg=game.teams.map(t=>t.list.reduce((a,x)=>a+rating(x.id),0)/5),record={...game.record};
-      game.teams.forEach((team,k)=>team.list.forEach((x,j)=>{const r=record[x.id]||{w:0,l:0},by={...r.by},a=by[roles[j]]||[],v=draft[x.id]||{},add=[+(k===i),1,+v.K||0,+v.D||0,+v.A||0,+(mvp===x.id)],sum=add.map((n,q)=>n+(a[q]||0));by[roles[j]]=sum;const c={...r.c},champ=(v.C||"").trim().toLowerCase().replace(/(^|\s)\S/g,t=>t.toUpperCase());if(champ){const lanes={...c[champ]},old=lanes[roles[j]]||[];lanes[roles[j]]=add.slice(0,5).map((n,q)=>n+(old[q]||0));c[champ]=lanes}record[x.id]={name:x.name,w:r.w+(k===i),l:r.l+(k!==i),by,c,mmr:rating(x.id)+Math.round(40*((k===i)-1/(1+10**((avg[1-k]-avg[k])/400))))}}));
+      game.teams.forEach((team,k)=>team.list.forEach((x,j)=>{const r=record[x.id]||{w:0,l:0},by={...r.by},a=by[roles[j]]||[],v=draft[x.id]||{},add=[+(k===i),1,+v.K||0,+v.D||0,+v.A||0,+(mvp===x.id)],sum=add.map((n,q)=>n+(a[q]||0));by[roles[j]]=sum;const c={...r.c},champ=(v.C||"").trim().toLowerCase().replace(/(^|\s)\S/g,t=>t.toUpperCase());if(champ){const lanes={...c[champ]},old=lanes[roles[j]]||[];lanes[roles[j]]=add.slice(0,5).map((n,q)=>n+(old[q]||0));c[champ]=lanes}record[x.id]={name:x.name,last:[[champ,+(k===i),add[2],add[3],add[4]],...(r.last||[])].slice(0,10),w:r.w+(k===i),l:r.l+(k!==i),by,c,mmr:rating(x.id)+Math.round(40*((k===i)-1/(1+10**((avg[1-k]-avg[k])/400))))}}));
       const past=game.games||[],g={no:past.length?past[0].no+1:1,win:i,at:Date.now(),teams:game.teams,mmr:game.mmr};
-      write(()=>db.doc("game/current").set({teams:null,record,games:[g,...past].slice(0,30)}).then(()=>Promise.all(g.teams.flatMap(t=>t.list).map(x=>db.doc("players/"+x.id).delete()))),"Result saved.")};
+      g.teams=game.teams.map(t=>({list:t.list.map(x=>{const v=draft[x.id]||{};return{id:x.id,name:x.name,c:record[x.id].last[0][0],k:+v.K||0,d:+v.D||0,a:+v.A||0,gold:+v.Gold||0,mvp:mvp===x.id,delta:record[x.id].mmr-rating(x.id),after:record[x.id].mmr}})}));
+      write(()=>db.doc("game/current").set({teams:null,record,games:[g,...past].slice(0,200)}).then(()=>Promise.all(g.teams.flatMap(t=>t.list).map(x=>db.doc("players/"+x.id).delete()))),"Result saved.")};
     box.append(b);return box}));
   const ids=Object.keys(game.record).sort((a,b)=>rating(b)-rating(a));
-  stats();
+  stats();profile();
   $("placed").textContent=ids.length+" ranked";
   $("podium").replaceChildren(...[1,0,2].filter(n=>ids[n]).map(n=>{const r=rec(ids[n]),d=el("div","");d.className="p"+(n+1);d.append(el("i",[...r.name][0].toUpperCase()),el("small",n+1),el("b",r.name),el("small",(rating(ids[n]))+" MMR"));return d}));
   $("ladder").replaceChildren(...(ids.length?ids.map((id,n)=>{const r=rec(id),li=el("li",""),pct=Math.round(100*r.w/(r.w+r.l||1)),rate=el("span",""),m=document.createElement("meter");m.max=100;m.value=pct;rate.append(m,pct+"%");li.dataset.name=r.name.toLowerCase();li.append(el("span",n+1),el("strong",r.name+" · "+rank(rating(id))),el("span",rating(id)),el("span",r.w+"–"+r.l),rate);return li}):[Object.assign(el("li","Record a winner to start the ladder."),{className:"empty"})]));
@@ -185,7 +189,7 @@ function render(){
 let draft={},mvp="";
 function entry(x,lane){
   const d=el("div",lane+": "+x.name),row=el("div",""),v=draft[x.id]||(draft[x.id]={});
-  ["K","D","A"].forEach(key=>{const i=document.createElement("input");i.type="number";i.min=0;i.placeholder=key;i.setAttribute("aria-label",x.name+" "+key);i.style.cssText="width:2.5rem;padding:.25rem;margin-right:.25rem";i.value=v[key]??"";i.oninput=()=>v[key]=i.value;row.append(i)});
+  ["K","D","A","Gold"].forEach(key=>{const i=document.createElement("input");i.type="number";i.min=0;i.placeholder=key;i.setAttribute("aria-label",x.name+" "+key);i.style.cssText="width:2.5rem;padding:.25rem;margin-right:.25rem";if(key==="Gold")i.style.width="4.5rem";i.value=v[key]??"";i.oninput=()=>v[key]=i.value;row.append(i)});
   const label=el("label",""),m=document.createElement("input");m.type="radio";m.name="mvp";m.checked=mvp===x.id;m.onchange=()=>mvp=x.id;label.append(m,"MVP");row.append(label);const c=document.createElement("input");c.placeholder="Champion";c.maxLength=20;c.setAttribute("list","champs");c.setAttribute("aria-label",x.name+" champion");c.style.cssText="width:100%;box-sizing:border-box;padding:.25rem";c.value=v.C||"";c.oninput=()=>v.C=c.value;
   d.append(c,row);return d;
 }
@@ -216,6 +220,103 @@ function list(){
       else{const name=x.answers[0];if(Object.values(approved).some(a=>(a.name||"").toLowerCase()===name.toLowerCase())){$("amsg").textContent="That Riot ID is already approved.";throw 0}await db.doc("approved/"+x.id).set({at:Date.now(),name})}},ok?"Approval removed.":"Approved.");
     li.append(el("span",x.answers.join(" · ")+(ok?" (approved)":" (waiting)")),b);return li}));
 }
+function profile(){
+  if(!location.hash.startsWith("#player="))return;
+  const id=decodeURIComponent(location.hash.slice(8)),r=game.record[id],box=$("page-player");
+  const back=el("a","← Back to ladder");back.href="#ladder";back.style.color="var(--gold)";
+  if(!r)return box.replaceChildren(back,el("p","No games recorded for this player yet."));
+  const t=[0,0,0,0,0,0];Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>t[q]+=n));
+  const [,g,k,d,a,mvps]=t,games=r.w+r.l,ids=Object.keys(game.record).sort((x,y)=>rating(y)-rating(x));
+  const avg=n=>(n/(g||1)).toFixed(1);
+  const champs=Object.entries(r.c||{}).map(([name,lanes])=>{const v=Object.values(lanes);return{name,w:v.reduce((s,x)=>s+x[0],0),g:v.reduce((s,x)=>s+x[1],0)}}).sort((x,y)=>y.g-x.g||y.w-x.w).slice(0,3);
+  const tiles=list=>{const row=el("div","");row.className="tiles";row.append(...list.map(([top,bottom,cls])=>{const d=el("div",""),b=el("strong",top);if(cls)b.className=cls;d.append(b,el("small",bottom));return d}));return row};
+  const h=el("h1",r.name);h.style.overflowWrap="anywhere";
+  box.replaceChildren(back,h,
+    el("h2",rating(id)+" MMR · "+rank(rating(id))),
+    el("p","#"+(ids.indexOf(id)+1)+" of "+ids.length+" · "+r.w+" won, "+r.l+" lost, "+Math.round(100*r.w/(games||1))+"% · "+mvps+" MVP"),
+    el("h2",((k+a)/(d||1)).toFixed(1)+" KDA"),el("p",avg(k)+" / "+avg(d)+" / "+avg(a)+" average"),
+    el("h2","Top champions"),champs.length?tiles(champs.map(c=>[c.name,Math.round(100*c.w/c.g)+"% · "+c.g+(c.g===1?" game":" games")])):el("p","None recorded yet."),
+    el("h2","Last 10"),(r.last||[]).length?((row)=>{row.classList.add("last");[...row.children].forEach((t,i)=>{t.className=r.last[i][1]?"win":"loss";t.tabIndex=0;t.setAttribute("role","button");t.onkeydown=e=>{if(e.key==="Enter")t.click()};t.onclick=()=>{const g=box.querySelectorAll("details details")[i];if(!g)return;g.parentElement.open=true;g.open=true;g.scrollIntoView({behavior:"smooth"})}});return row})(tiles(r.last.map(([c,won,k,d,a])=>[c||"No champion",k+" / "+d+" / "+a]))):el("p","No games yet."));
+  history(id,box);
+}
+let histOpen=false,openGames=new Set();
+function graph(pts){
+  const NS="http://www.w3.org/2000/svg",make=(t,at,text)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(text!==undefined)e.textContent=text;return e};
+  const W=Math.max(320,pts.length*40+40),v=pts.map(x=>x.after),lo=Math.min(...v),hi=Math.max(...v);
+  const X=i=>30+i*(W-60)/Math.max(1,pts.length-1),Y=n=>190-(n-lo)/(hi-lo||1)*150;
+  const svg=make("svg",{width:W,height:220,role:"img","aria-label":"MMR over recent games"});
+  svg.append(make("polyline",{points:pts.map((x,i)=>X(i)+","+Y(x.after)).join(" "),fill:"none",stroke:"#e5b453","stroke-width":2}));
+  pts.forEach((x,i)=>{const col=x.delta>=0?"#3fd08f":"#f4585c";svg.append(make("circle",{cx:X(i),cy:Y(x.after),r:5,fill:col}),make("text",{x:X(i),y:Y(x.after)+(x.delta>=0?-10:20),fill:col,"font-size":12,"text-anchor":"middle"},(x.delta>0?"+":"")+x.delta))});
+  const wrap=el("div","");wrap.style.overflowX="auto";wrap.append(svg);return wrap;
+}
+function history(id,box){
+  const mine=[];
+  (game.games||[]).forEach(g=>g.teams.forEach((t,k)=>{const me=t.list.find(x=>x.id===id);if(me&&me.delta!==undefined)mine.push({g,k,me})}));
+  if(!mine.length)return;
+  const recent=mine.slice(0,40);
+  box.append(el("h2","MMR"),graph(recent.map(x=>x.me).reverse()));
+  const mates={},foes={};
+  mine.forEach(({g,k})=>g.teams.forEach((t,j)=>t.list.forEach(x=>{if(x.id===id)return;const m=j===k?mates:foes,r=m[x.id]||(m[x.id]={name:x.name,w:0,l:0});g.win===k?r.w++:r.l++})));
+  const cols=el("div","");cols.className="cols";
+  const col=(title,note,rows)=>{const d=el("div","");d.append(el("h2",title),el("small",note),...(rows.length?rows.slice(0,5).map(r=>{const line=el("div","");line.className="pair";const sc=el("strong",r.w+"–"+r.l);sc.className=r.w>=r.l?"g":"r";line.append(el("span",r.name),sc);return line}):[el("p","Nothing yet.")]));return d};
+  const m=Object.values(mates),f=Object.values(foes);
+  cols.append(col("Best with","won and lost together",m.filter(r=>r.w>r.l).sort((a,b)=>(b.w-b.l)-(a.w-a.l))),
+    col("Worst with","won and lost together",m.filter(r=>r.l>r.w).sort((a,b)=>(b.l-b.w)-(a.l-a.w))),
+    col("Nemesis","won and lost against them",f.filter(r=>r.l>r.w).sort((a,b)=>(b.l-b.w)-(a.l-a.w))));
+  box.append(cols);
+  const all=el("details",""),head=el("summary","");all.open=histOpen;all.ontoggle=()=>histOpen=all.open;
+  head.append(el("h2","The last "+recent.length+(recent.length===1?" game":" games")));head.firstChild.style.display="inline";
+  all.append(head,...recent.map(({g,k,me})=>match(g,k,me)));
+  box.append(all);
+}
+const listOpen=new Set();
+function scoreboard(g){
+  const sign=n=>(n>0?"+":"")+n,sum=(t,key)=>t.list.reduce((n,x)=>n+(x[key]||0),0);
+  const board=el("div","");board.className="score";
+  g.teams.forEach((t,j)=>{const h=el("div",(j?"Red":"Blue")+(g.win===j?" · Won":"")+(sum(t,"gold")?" · "+(sum(t,"gold")/1000).toFixed(1)+"k gold":""));h.className="side "+(j?"r right":"b");board.append(h);if(!j)board.append(el("span",""))});
+  roles.forEach((role,i)=>g.teams.forEach((t,j)=>{
+    const x=t.list[i],cell=el("div",""),info=el("div",""),src=x.c&&window.champSrc&&window.champSrc(x.c);cell.className="who"+(j?" right":"");
+    const pic=src?document.createElement("img"):el("i",x.c?x.c.slice(0,2):"?");if(src){pic.src=src;pic.alt=x.c}pic.className="pic";
+    const a=el("a",x.name);a.href="#player="+encodeURIComponent(x.id);a.style.cssText="color:inherit;font-weight:700";
+    info.append(a,el("div",x.c||"No champion"),el("strong",x.k+" / "+x.d+" / "+x.a),el("small",sign(x.delta)+" MMR"+(x.gold?" · "+(x.gold/1000).toFixed(1)+"k":"")+(x.mvp?" · MVP":"")));
+    cell.append(pic,info);board.append(cell);
+    if(!j){const mid=icon(role);mid.setAttribute("aria-label",role);mid.removeAttribute("aria-hidden");board.append(mid)}
+  }));
+  return board;
+}
+function row(g){
+  const live=g.win===undefined,d=el("details",""),h=el("summary","");h.className="game";
+  d.open=listOpen.has(g.no);d.ontoggle=()=>d.open?listOpen.add(g.no):listOpen.delete(g.no);
+  const state=el("strong",live?"● Live":(g.win?"Red won":"Blue won"));state.className=live||g.win===1?"r":"b";
+  const icons=t=>{const box=el("span","");box.className="icons";box.append(...t.list.map(x=>{const src=x.c&&window.champSrc&&window.champSrc(x.c);if(!src){const n=el("i",[...x.name][0].toUpperCase());n.title=x.name;return n}const img=document.createElement("img");img.src=src;img.alt=x.c;img.title=x.name+" · "+x.c;return img}));return box};
+  const bl=el("span","Blue "+g.mmr[0]),rd=el("span","Red "+g.mmr[1]);bl.className="b";rd.className="r";
+  const mins=Math.floor((Date.now()-g.at)/60000),ago=!g.at?"Now":mins<1?"Just now":mins<60?mins+" min ago":mins<1440?Math.floor(mins/60)+" h ago":new Date(g.at).toLocaleDateString();
+  h.append(state,el("span","Game "+g.no),icons(g.teams[0]),icons(g.teams[1]),bl,rd,el("span",ago));
+  const sides=el("div","");sides.className="board";
+  if(!live&&g.teams[0].list[0].delta!==undefined){
+    const score=el("h2",g.teams.map(t=>t.list.reduce((n,x)=>n+(x.k||0),0)).join(" – "));score.style.cssText="text-align:center;font-size:4rem;margin:.5rem 0";
+    d.append(h,score,scoreboard(g));return d}
+  g.teams.forEach((t,j)=>{const side=el("div","");side.className="team";
+    const top=el("div",(j?"Red side":"Blue side")+" · "+g.mmr[j]+" average");top.className=j?"r":"b";side.append(top,...t.list.map((x,n)=>{const line=el("div","");line.className="pair";
+      const who=el("span","");const a=el("a",x.name);a.href="#player="+encodeURIComponent(x.id);a.style.color="inherit";who.append(icon(roles[n]),a);
+      line.append(who,el("span",rating(x.id)));return line}));sides.append(side)});
+  d.append(h,sides);return d;
+}
+function match(g,k,me){
+  const d=el("details",""),h=el("summary",""),res=el("strong",g.win===k?"Won":"Lost");res.className=g.win===k?"g":"r";
+  d.open=openGames.has(g.no);d.ontoggle=()=>d.open?openGames.add(g.no):openGames.delete(g.no);
+  const sign=n=>(n>0?"+":"")+n;
+  h.append(res,el("strong",me.k+" / "+me.d+" / "+me.a),el("span",(me.c||"No champion")+", "+new Date(g.at).toLocaleDateString()),el("strong",(me.mvp?"MVP  ":"")+sign(me.delta)+" MMR"));
+  const board=scoreboard(g);
+  d.append(h,board);return d;
+}
+addEventListener("hashchange",()=>{profile();scrollTo(0,0)});
+["ladder","podium","stats"].forEach(c=>document.getElementById(c).addEventListener("click",e=>{
+  const n=e.target.closest("li,#podium>div");if(!n)return;
+  const label=n.querySelector("b,strong");if(!label)return;
+  const name=label.textContent.split(" · ")[0],id=Object.keys(game.record).find(i=>game.record[i].name===name);
+  if(id)location.hash="player="+encodeURIComponent(id);
+}));
 function stats(){
   $("tiers").hidden=!tier;[$("top"),$("topline"),$("stats"),$("sfind"),document.querySelector(".srow")].forEach(n=>n.hidden=tier);
   $("champs").replaceChildren(...[...new Set(Object.values(game.record).flatMap(r=>Object.keys(r.c||{})))].map(n=>new Option(n)));
@@ -296,4 +397,25 @@ $("af").onsubmit=async e=>{
   catch(err){$("next").disabled=false;$("amsg").textContent="Not sent. Ask the organiser to check your access."}
 };
 ask();
+</script>
+<script>
+// champion portraits from Riot's Data Dragon
+(async()=>{
+  const base="https://ddragon.leagueoflegends.com",key=t=>t.toLowerCase().replace(/[^a-z]/g,"");
+  const v=(await(await fetch(base+"/api/versions.json")).json())[0];
+  const data=Object.values((await(await fetch(base+"/cdn/"+v+"/data/en_US/champion.json")).json()).data);
+  const map=new Map(data.map(c=>[key(c.name),base+"/cdn/"+v+"/img/champion/"+c.image.full]));
+  const main=document.querySelector("main");
+  const paint=()=>main.querySelectorAll(".tiles strong,.tier button,#tiers h2,.board div>div,details details summary span").forEach(n=>{
+    if(n.children.length||n.dataset.ic)return;
+    const t=n.textContent,name=t.includes(" · ")?t.split(" · ")[1]:t.split(",")[0],src=map.get(key(name));
+    if(!src||t.includes("#"))return;
+    const i=document.createElement("img");i.src=src;i.alt="";const size=n.closest(".tiles.last")?80:n.closest(".tier button,.tiles,.board")?48:32;
+    i.width=i.height=size;i.style.cssText="vertical-align:middle;margin-right:.4rem"+(size===80||n.closest(".tier button,.tiles")?";display:block;margin:0 auto .2rem":"");
+    n.dataset.ic=1;n.prepend(i)});
+  window.champSrc=n=>map.get(key(n));render();
+  new MutationObserver(paint).observe(main,{childList:true,subtree:true});paint();
+  const list=document.getElementById("champs"),fill=()=>{if(list.options.length<data.length)list.replaceChildren(...data.map(c=>new Option(c.name)))};
+  new MutationObserver(fill).observe(list,{childList:true});fill();
+})().catch(()=>{});
 </script>
