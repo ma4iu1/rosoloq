@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#090b12;--card:#121622;--ink:#f2f1ec;--line:#262b3a;--gold:#e5b453;--blue:#5b9dff;--red:#f4585c;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
-main{max-width:64rem;margin:auto;padding:1.5rem}
+main{max-width:76rem;margin:auto;padding:1.5rem}
 h1,h2,.lane b,button{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase}
 h1{font-size:clamp(3rem,11vw,6rem);line-height:1;margin:0}h2{font-size:2rem;margin:2.5rem 0 .5rem}
 input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);padding:.6rem .8rem}
@@ -48,7 +48,7 @@ meter{width:55%;height:.5rem;vertical-align:middle;margin-right:.4rem}
 .g{color:#3fd08f}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.5rem}.pair{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.75rem;margin-top:.75rem;overflow-wrap:anywhere}
 .tiles.last>div{cursor:pointer;text-align:center;border-bottom:4px solid #3fd08f}.tiles.last>div.loss{border-bottom-color:#f4585c}.tiles.last small{font-size:1rem;font-weight:600}
 summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.icons img,.icons i{width:28px;height:34px;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#39425c;display:grid;place-items:center;font-style:normal;font-size:.75rem}
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.9rem .5rem;align-items:center;margin-top:.75rem;overflow-wrap:anywhere}.score .right{flex-direction:row-reverse;text-align:right}.score .side{font-weight:700}.who{display:flex;gap:.6rem;align-items:center;min-width:0}.who>div{min-width:0}.who strong,.who small{display:block}.who strong{font-size:1.25rem}.pic{width:clamp(36px,10vw,64px);aspect-ratio:1;flex:none;object-fit:cover;background:#39425c;display:grid;place-items:center;font-style:normal}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.9rem .5rem;align-items:center;margin-top:.75rem;overflow-wrap:anywhere}.score .right{flex-direction:row-reverse;text-align:right}.score .side{font-weight:700}.who{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;min-width:0}.who>div{min-width:0}.who>div:not(.bag){flex:1 1 6rem}.who strong,.who small{display:block}.who strong{font-size:1.25rem}.bag{display:flex;flex-wrap:wrap;gap:3px;width:100%}.score .right .bag{justify-content:flex-end}@media(min-width:1000px){.who{flex-wrap:nowrap}.bag{width:auto;flex:none;flex-wrap:nowrap}}.head{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}.team-name b{display:block;font-size:clamp(1.4rem,5vw,3rem);line-height:1;text-transform:uppercase;opacity:.5}.team-name.won b{opacity:1}.head .kills{display:flex;gap:.4em;font-size:clamp(2.4rem,9vw,5.5rem);font-weight:800;line-height:1;white-space:nowrap}.kills span{opacity:.45}.kills span.won{opacity:1}@media(max-width:600px){.bag{gap:1px}.bag img{width:25px;height:25px}}.pic{width:clamp(36px,10vw,72px);aspect-ratio:1;flex:none;object-fit:cover;background:#39425c;display:grid;place-items:center;font-style:normal}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -65,9 +65,13 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
 <p id="msg" role="status">Connecting…</p>
 <ul id="list"></ul>
 <button id="draw">Draw teams</button>
+<div id="check"></div>
 <div id="out" class="teams" style="margin-top:1rem"></div>
 <h2>Games</h2>
 <div id="games"></div>
+<details id="imp" hidden><summary>Import games</summary>
+<textarea id="imptext" rows="5" aria-label="Game text to import" style="width:100%;box-sizing:border-box;background:var(--card);color:var(--ink)"></textarea>
+<button type="button" id="impgo">Import</button></details>
 </div>
 <div id="page-ladder" hidden>
 <input id="find" type="search" placeholder="Find a player" aria-label="Find a player">
@@ -81,7 +85,7 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
 <div id="page-stats" hidden>
 <div class="row"><button type="button" id="mplayers" aria-pressed="true">Players</button><button type="button" id="mtier" aria-pressed="false">Tier list</button></div>
 <div id="tiers" hidden></div>
-<datalist id="champs"></datalist>
+<datalist id="champs"></datalist><datalist id="items"></datalist>
 <h1 id="top"></h1>
 <p id="topline"></p>
 <div id="tabs" class="row" role="group" aria-label="Lane"></div>
@@ -129,6 +133,13 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
   };
   sb.channel("docs").on("postgres_changes",{event:"*",schema:"public",table:"docs"},refresh).subscribe();
   const user={id:async()=>{const s=await session;return s?s.user.id:null},isOwner:async()=>!!(await sb.rpc("is_admin")).data};
+  const files=sb.storage.from("shots");
+  window.shots={
+    url:n=>files.getPublicUrl(n).data.publicUrl,
+    add:async(n,blob)=>{ok(await files.upload(n,blob,{contentType:"image/jpeg",cacheControl:"60"}))},
+    remove:async n=>{ok(await files.remove([n]))},
+    who:async()=>({id:await user.id(),admin:await user.isOwner()})
+  };
   window.claude={use:async n=>n==="user"?user:(await session)?db:null};
   session.then(s=>{
     const b=document.createElement("button");b.type="button";b.textContent=s?"Sign out":"Sign in with Discord";
@@ -151,7 +162,11 @@ const say=t=>$("msg").textContent=t;
 const rec=id=>game.record[id]||{w:0,l:0},score=id=>rec(id).w-rec(id).l,rating=id=>rec(id).mmr??Math.round(1500+20*score(id)),rank=m=>["Legend","Champion","Elite","Veteran","Contender","Brawler","Rookie"][[1700,1650,1600,1550,1500,1450,0].findIndex(n=>m>=n)];
 const inLane=r=>players.filter(p=>p.lane===r).slice(0,2);
 async function write(fn,ok){try{await fn();say(ok)}catch(e){say("Not saved. You may not have permission, so ask the organiser.")}}
+window.importGames=importGames;
 function render(){
+  checks();
+  $("imp").hidden=!owner;
+  $("draw").hidden=$("out").hidden=!owner;
   $("wait").hidden=!loaded||!!approved[me];
   myName=(approved[me]||{}).name||"";$("who").hidden=!myName;$("who").textContent="Playing as "+myName;
   const all=[...(game.games||[])];
@@ -167,7 +182,7 @@ function render(){
   $("list").replaceChildren(...seated.map(p=>{
     const li=el("li",""),b=el("button","Remove");
     b.onclick=()=>write(()=>db.doc("players/"+p.id).delete(),"Removed.");
-    li.append(el("span",p.lane+": "+p.name),b);return li}));
+    li.append(el("span",p.lane+": "+p.name),...(owner?[b]:[]));return li}));
   $("out").replaceChildren(...(game.teams||[]).map((t,i)=>{
     const box=el("div","");box.className="team";
     box.append(el("strong",i?"Red team":"Blue team"),...t.list.map((x,j)=>entry(x,roles[j])));
@@ -176,22 +191,65 @@ function render(){
       b.disabled=true;
       const avg=game.teams.map(t=>t.list.reduce((a,x)=>a+rating(x.id),0)/5),record={...game.record};
       game.teams.forEach((team,k)=>team.list.forEach((x,j)=>{const r=record[x.id]||{w:0,l:0},by={...r.by},a=by[roles[j]]||[],v=draft[x.id]||{},add=[+(k===i),1,+v.K||0,+v.D||0,+v.A||0,+(mvp===x.id)],sum=add.map((n,q)=>n+(a[q]||0));by[roles[j]]=sum;const c={...r.c},champ=(v.C||"").trim().toLowerCase().replace(/(^|\s)\S/g,t=>t.toUpperCase());if(champ){const lanes={...c[champ]},old=lanes[roles[j]]||[];lanes[roles[j]]=add.slice(0,5).map((n,q)=>n+(old[q]||0));c[champ]=lanes}record[x.id]={name:x.name,last:[[champ,+(k===i),add[2],add[3],add[4]],...(r.last||[])].slice(0,10),w:r.w+(k===i),l:r.l+(k!==i),by,c,mmr:rating(x.id)+Math.round(40*((k===i)-1/(1+10**((avg[1-k]-avg[k])/400))))}}));
-      const past=game.games||[],g={no:past.length?past[0].no+1:1,win:i,at:Date.now(),teams:game.teams,mmr:game.mmr};
-      g.teams=game.teams.map(t=>({list:t.list.map(x=>{const v=draft[x.id]||{};return{id:x.id,name:x.name,c:record[x.id].last[0][0],k:+v.K||0,d:+v.D||0,a:+v.A||0,gold:+v.Gold||0,mvp:mvp===x.id,delta:record[x.id].mmr-rating(x.id),after:record[x.id].mmr}})}));
-      write(()=>db.doc("game/current").set({teams:null,record,games:[g,...past].slice(0,200)}).then(()=>Promise.all(g.teams.flatMap(t=>t.list).map(x=>db.doc("players/"+x.id).delete()))),"Result saved.")};
+      const past=game.games||[],g={no:past.length?past[0].no+1:1,win:i,at:Date.now(),teams:game.teams,mmr:game.mmr,draw:game.draw||null,shotBy:game.teams.map(t=>sentBy(t)||null)};
+      g.teams=game.teams.map(t=>({list:t.list.map(x=>{const v=draft[x.id]||{};return{id:x.id,name:x.name,c:record[x.id].last[0][0],k:+v.K||0,d:+v.D||0,a:+v.A||0,gold:+v.Gold||0,items:[...(v.I||[])],mvp:mvp===x.id,delta:record[x.id].mmr-rating(x.id),after:record[x.id].mmr}})}));
+      write(()=>db.doc("game/current").set({teams:null,record,games:[g,...past].slice(0,200)}).then(()=>Promise.all(g.teams.flatMap(t=>t.list).map(x=>db.doc("players/"+x.id).delete()))).then(()=>{skipChecks=false}),"Result saved.")};
+    b.disabled=!!game.draw&&!!window.shots&&!skipChecks&&!allChecked();
     box.append(b);return box}));
+  if(game.teams&&game.draw&&window.shots&&!allChecked()){
+    const label=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=skipChecks;c.onchange=()=>{skipChecks=c.checked;render()};
+    label.style.cssText="grid-column:1/-1;flex-basis:100%";label.append(c," Skip the checks and record the result anyway");$("out").append(label)}
   const ids=Object.keys(game.record).sort((a,b)=>rating(b)-rating(a));
   stats();profile();
   $("placed").textContent=ids.length+" ranked";
   $("podium").replaceChildren(...[1,0,2].filter(n=>ids[n]).map(n=>{const r=rec(ids[n]),d=el("div","");d.className="p"+(n+1);d.append(el("i",[...r.name][0].toUpperCase()),el("small",n+1),el("b",r.name),el("small",(rating(ids[n]))+" MMR"));return d}));
   $("ladder").replaceChildren(...(ids.length?ids.map((id,n)=>{const r=rec(id),li=el("li",""),pct=Math.round(100*r.w/(r.w+r.l||1)),rate=el("span",""),m=document.createElement("meter");m.max=100;m.value=pct;rate.append(m,pct+"%");li.dataset.name=r.name.toLowerCase();li.append(el("span",n+1),el("strong",r.name+" · "+rank(rating(id))),el("span",rating(id)),el("span",r.w+"–"+r.l),rate);return li}):[Object.assign(el("li","Record a winner to start the ladder."),{className:"empty"})]));
 }
-let draft={},mvp="";
+let draft={},mvp="",accepts={},skipChecks=false;
+const sides=["Blue","Red"];
+const accepted=x=>!!game.draw&&accepts[x.id]?.draw===game.draw;
+const sideShot=t=>t.list.some(x=>accepted(x)&&accepts[x.id].shot);
+const sentBy=t=>(t.list.find(x=>accepted(x)&&accepts[x.id].shot)||{}).name;
+const allChecked=()=>game.teams.every(t=>t.list.every(accepted)&&sideShot(t));
+const drawFile=(draw,k)=>"draw-"+draw+"-"+k+".jpg";
+const exists=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=src});
+function checks(){
+  const box=$("check");
+  if(!game.teams||!game.draw||!window.shots)return box.replaceChildren();
+  const all=game.teams.flatMap(t=>t.list),count=all.filter(accepted).length;
+  const nodes=[el("h2","Before the result"),el("p",count+" of 10 accepted. Each team then adds one end of game screenshot.")];
+  game.teams.forEach((t,k)=>{
+    const side=el("div",""),mine=t.list.find(x=>x.id===me),file=drawFile(game.draw,k),done=sideShot(t),waiting=t.list.filter(x=>!accepted(x)).map(x=>x.name);
+    side.style.marginBottom="1rem";
+    side.append(el("strong",sides[k]+" team"),el("div",waiting.length?"Waiting for "+waiting.join(", "):"Everyone accepted"),el("div",done?"Screenshot sent by "+sentBy(t)+". Victory or Defeat in it is from the "+sides[k]+" side.":"No screenshot yet"));
+    if(mine&&!accepted(mine)){const b=el("button","I'm playing");b.type="button";b.onclick=()=>write(()=>db.doc("accepts/"+me).set({draw:game.draw}),"Accepted.");side.append(b)}
+    if(mine&&accepted(mine)&&!done&&count===10){
+      const label=el("label","Add your team's screenshot: "),input=document.createElement("input");input.type="file";input.accept="image/*";
+      input.onchange=async()=>{
+        const f=input.files[0];if(!f)return;say("Uploading…");
+        try{await sendShot(f,file)}catch(e){if(!await exists(window.shots.url(file)+"?t="+Date.now()))return say("The screenshot did not upload. Try again.")}
+        write(()=>db.doc("accepts/"+me).set({draw:game.draw,shot:true}),"Screenshot added.")};
+      label.append(input);side.append(label)}
+    if(done){const a=el("a","View screenshot");a.href=window.shots.url(file);a.target="_blank";a.style.color="var(--gold)";side.append(a);
+      if(owner){const b=el("button","Reject");b.type="button";b.style.marginLeft=".5rem";b.onclick=()=>write(async()=>{await window.shots.remove(file);for(const x of t.list)if(accepts[x.id]?.shot)await db.doc("accepts/"+x.id).set({draw:game.draw})},"Screenshot removed.");side.append(b)}}
+    nodes.push(side)});
+  box.replaceChildren(...nodes);
+}
+async function sendShot(file,name){
+  const pic=await createImageBitmap(file),scale=Math.min(1,1600/pic.width),c=document.createElement("canvas");
+  c.width=Math.round(pic.width*scale);c.height=Math.round(pic.height*scale);c.getContext("2d").drawImage(pic,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+  await window.shots.add(name,blob);
+}
 function entry(x,lane){
   const d=el("div",lane+": "+x.name),row=el("div",""),v=draft[x.id]||(draft[x.id]={});
   ["K","D","A","Gold"].forEach(key=>{const i=document.createElement("input");i.type="number";i.min=0;i.placeholder=key;i.setAttribute("aria-label",x.name+" "+key);i.style.cssText="width:2.5rem;padding:.25rem;margin-right:.25rem";if(key==="Gold")i.style.width="4.5rem";i.value=v[key]??"";i.oninput=()=>v[key]=i.value;row.append(i)});
   const label=el("label",""),m=document.createElement("input");m.type="radio";m.name="mvp";m.checked=mvp===x.id;m.onchange=()=>mvp=x.id;label.append(m,"MVP");row.append(label);const c=document.createElement("input");c.placeholder="Champion";c.maxLength=20;c.setAttribute("list","champs");c.setAttribute("aria-label",x.name+" champion");c.style.cssText="width:100%;box-sizing:border-box;padding:.25rem";c.value=v.C||"";c.oninput=()=>v.C=c.value;
-  d.append(c,row);return d;
+  const have=v.I||(v.I=[]),find=el("input",""),chips=el("div","");
+  find.placeholder="Add item";find.setAttribute("list","items");find.setAttribute("aria-label",x.name+" add item");find.style.cssText=c.style.cssText;
+  const draw=()=>chips.replaceChildren(...have.map((name,i)=>{const b=el("button","");b.type="button";b.title="Remove "+name;b.setAttribute("aria-label","Remove "+name);b.style.cssText="padding:0;margin:.2rem .2rem 0 0;background:var(--line);color:var(--ink);font-size:.8rem";b.append(itemPic(name));b.onclick=()=>{have.splice(i,1);draw()};return b}));
+  find.oninput=()=>{const name=(window.itemNames||[]).find(n=>n.toLowerCase()===find.value.trim().toLowerCase());if(name&&have.length<6){have.push(name);find.value="";draw()}};
+  draw();d.append(c,row,find,chips);return d;
 }
 let tier=false,sel="";
 function tiers(lane){
@@ -270,19 +328,54 @@ function history(id,box){
   box.append(all);
 }
 const listOpen=new Set();
+function itemPic(name){
+  const src=/^data:image\/jpeg;base64,/.test(name)?name:window.itemSrc&&window.itemSrc(name);if(!src)return el("span",name);
+  const i=document.createElement("img");i.src=src;i.alt=name;i.title=name;i.width=i.height=34;i.style.verticalAlign="middle";return i;
+}
 function scoreboard(g){
   const sign=n=>(n>0?"+":"")+n,sum=(t,key)=>t.list.reduce((n,x)=>n+(x[key]||0),0);
   const board=el("div","");board.className="score";
-  g.teams.forEach((t,j)=>{const h=el("div",(j?"Red":"Blue")+(g.win===j?" · Won":"")+(sum(t,"gold")?" · "+(sum(t,"gold")/1000).toFixed(1)+"k gold":""));h.className="side "+(j?"r right":"b");board.append(h);if(!j)board.append(el("span",""))});
+  const head=el("div","");head.className="head";
+  const team=j=>{const gold=sum(g.teams[j],"gold"),box=el("div","");box.className="team-name"+(j?" right":"")+(g.win===j?" won":"");box.append(el("b",j?"Red":"Blue"),el("small",(g.win===j?"Won":"Lost")+(gold?" · "+(gold/1000).toFixed(1)+"k gold":"")));return box};
+  const score=el("div","");score.className="kills";const n=j=>{const s=el("span",sum(g.teams[j],"k"));if(g.win===j)s.className="won";return s};
+  score.append(n(0),el("span","–"),n(1));head.append(team(0),score,team(1));board.append(head);
   roles.forEach((role,i)=>g.teams.forEach((t,j)=>{
     const x=t.list[i],cell=el("div",""),info=el("div",""),src=x.c&&window.champSrc&&window.champSrc(x.c);cell.className="who"+(j?" right":"");
     const pic=src?document.createElement("img"):el("i",x.c?x.c.slice(0,2):"?");if(src){pic.src=src;pic.alt=x.c}pic.className="pic";
     const a=el("a",x.name);a.href="#player="+encodeURIComponent(x.id);a.style.cssText="color:inherit;font-weight:700";
     info.append(a,el("div",x.c||"No champion"),el("strong",x.k+" / "+x.d+" / "+x.a),el("small",sign(x.delta)+" MMR"+(x.gold?" · "+(x.gold/1000).toFixed(1)+"k":"")+(x.mvp?" · MVP":"")));
-    cell.append(pic,info);board.append(cell);
+    const bag=el("div","");bag.className="bag";bag.append(...(x.items||[]).map(itemPic));cell.append(pic,info,bag);board.append(cell);
     if(!j){const mid=icon(role);mid.setAttribute("aria-label",role);mid.removeAttribute("aria-hidden");board.append(mid)}
   }));
   return board;
+}
+function shot(g){
+  const box=el("div","");box.style.marginTop="1rem";
+  if(!window.shots||!g.at)return box;
+  const file=g.no+"-"+g.at+".jpg";
+  const show=async fresh=>{
+    const who=await window.shots.who(),player=who.admin||g.teams.some(t=>t.list.some(x=>x.id===who.id));
+    const img=document.createElement("img");img.alt="End of game screenshot";img.style.cssText="max-width:100%;display:block";
+    img.onload=()=>{box.replaceChildren(img);if(who.admin){const b=el("button","Remove screenshot");b.type="button";b.onclick=async()=>{try{await window.shots.remove(file);show(true)}catch(e){say("Could not remove it.")}};box.append(b)}};
+    img.onerror=()=>{
+      if(!player)return box.replaceChildren(el("small","No screenshot yet."));
+      const label=el("label","Add the end of game screenshot: "),input=document.createElement("input"),note=el("p","");input.type="file";input.accept="image/*";
+      input.onchange=async()=>{
+        if(!input.files[0])return;note.textContent="Uploading…";
+        try{
+          await sendShot(input.files[0],file);show(true);
+        }catch(e){note.textContent="Not uploaded. Someone may have added one already, so refresh."}
+      };
+      label.append(input);box.replaceChildren(label,note)};
+    img.src=window.shots.url(file)+(fresh?"?t="+Date.now():"");
+  };
+  box.show=()=>show(false);
+  return box;
+}
+function drawShots(g){
+  const box=el("div","");box.style.marginTop="1rem";
+  box.show=()=>window.shots&&box.replaceChildren(...[0,1].map(k=>{const wrap=el("div",""),img=document.createElement("img");img.alt=sides[k]+" team screenshot";img.style.cssText="max-width:100%;display:block";img.onerror=()=>wrap.replaceChildren(el("small","No "+sides[k]+" screenshot."));img.src=window.shots.url(drawFile(g.draw,k));wrap.append(el("small",sides[k]+" screenshot"+(g.shotBy?.[k]?", sent by "+g.shotBy[k]:"")),img);return wrap}));
+  return box;
 }
 function row(g){
   const live=g.win===undefined,d=el("details",""),h=el("summary","");h.className="game";
@@ -294,8 +387,9 @@ function row(g){
   h.append(state,el("span","Game "+g.no),icons(g.teams[0]),icons(g.teams[1]),bl,rd,el("span",ago));
   const sides=el("div","");sides.className="board";
   if(!live&&g.teams[0].list[0].delta!==undefined){
-    const score=el("h2",g.teams.map(t=>t.list.reduce((n,x)=>n+(x.k||0),0)).join(" – "));score.style.cssText="text-align:center;font-size:4rem;margin:.5rem 0";
-    d.append(h,score,scoreboard(g));return d}
+    const pic=g.draw?drawShots(g):shot(g);d.append(h,scoreboard(g),pic);
+    let loaded=false;const load=()=>{if(d.open&&!loaded&&pic.show){loaded=true;pic.show()}};
+    d.addEventListener("toggle",load);load();return d}
   g.teams.forEach((t,j)=>{const side=el("div","");side.className="team";
     const top=el("div",(j?"Red side":"Blue side")+" · "+g.mmr[j]+" average");top.className=j?"r":"b";side.append(top,...t.list.map((x,n)=>{const line=el("div","");line.className="pair";
       const who=el("span","");const a=el("a",x.name);a.href="#player="+encodeURIComponent(x.id);a.style.color="inherit";who.append(icon(roles[n]),a);
@@ -317,6 +411,35 @@ addEventListener("hashchange",()=>{profile();scrollTo(0,0)});
   const name=label.textContent.split(" · ")[0],id=Object.keys(game.record).find(i=>game.record[i].name===name);
   if(id)location.hash="player="+encodeURIComponent(id);
 }));
+async function importGames(list){
+  const record={...game.record},past=[...(game.games||[])];let added=0;
+  const sig=teams=>JSON.stringify(teams.map(t=>t.list.map(x=>[x.name,x.k,x.d,x.a,x.gold])));
+  const idFor=name=>Object.keys(record).find(i=>record[i].name===name)||Object.keys(approved).find(i=>approved[i].name===name)||"x-"+name;
+  list.forEach(g=>{
+    const teams=[g.blue,g.red].map(t=>({list:t.map(([name,c,k,d,a,gold,items])=>({id:idFor(name),name,c,k,d,a,gold,items:(items||[]).slice(0,6),mvp:name===g.mvp}))}));
+    if(teams.some(t=>t.list.length!==5))throw 0;
+    if(past.some(o=>sig(o.teams)===sig(teams)))return;
+    const now=id=>record[id]?.mmr??1500,avg=teams.map(t=>t.list.reduce((n,x)=>n+now(x.id),0)/5),mmr=avg.map(Math.round);
+    teams.forEach((t,side)=>t.list.forEach((x,lane)=>{
+      const r=record[x.id]||{w:0,l:0},won=+(g.win===side),before=now(x.id),by={...r.by},champs={...r.c},add=[won,1,x.k,x.d,x.a,+x.mvp];
+      const plus=(old,values)=>values.map((n,q)=>n+((old||[])[q]||0));
+      by[roles[lane]]=plus(by[roles[lane]],add);
+      if(x.c)champs[x.c]={...champs[x.c],[roles[lane]]:plus(champs[x.c]?.[roles[lane]],add.slice(0,5))};
+      x.delta=Math.round(40*(won-1/(1+10**((avg[1-side]-before)/400))));x.after=before+x.delta;
+      record[x.id]={name:x.name,w:r.w+won,l:r.l+1-won,by,c:champs,mmr:x.after,last:[[x.c,won,x.k,x.d,x.a],...(r.last||[])].slice(0,10)};
+    }));
+    past.unshift({no:past.length?past[0].no+1:1,win:g.win,at:Date.now(),teams,mmr});added++;
+  });
+  await db.doc("game/current").set({...game,record,games:past.slice(0,200)});
+  return added;
+}
+$("impgo").onclick=async()=>{
+  if(!ready)return say("Still loading, try again.");
+  $("impgo").disabled=true;
+  try{const n=await importGames(JSON.parse($("imptext").value));$("imptext").value="";say(n+(n===1?" game":" games")+" imported.")}
+  catch(e){say("Could not import. Paste the whole text, and check you are the organiser.")}
+  $("impgo").disabled=false;
+};
 function stats(){
   $("tiers").hidden=!tier;[$("top"),$("topline"),$("stats"),$("sfind"),document.querySelector(".srow")].forEach(n=>n.hidden=tier);
   $("champs").replaceChildren(...[...new Set(Object.values(game.record).flatMap(r=>Object.keys(r.c||{})))].map(n=>new Option(n)));
@@ -350,7 +473,7 @@ $("draw").onclick=()=>{
     if(d<gap){gap=d;teams=t}
   }
   draft={};mvp="";
-  write(()=>db.doc("game/current").set({teams:teams.map(list=>({list})),mmr:teams.map(t=>Math.round(t.reduce((a,x)=>a+rating(x.id),0)/5)),record:game.record,games:game.games||[]}),"Teams drawn.");
+  write(()=>db.doc("game/current").set({draw:Date.now(),teams:teams.map(list=>({list})),mmr:teams.map(t=>Math.round(t.reduce((a,x)=>a+rating(x.id),0)/5)),record:game.record,games:game.games||[]}),"Teams drawn.");
 };
 render();
 (async()=>{
@@ -364,6 +487,7 @@ render();
   db.collection("applications").onSnapshot(q=>{apps=q.docs.map(x=>({id:x.id,answers:x.data().answers||[]}));list()},()=>{});
   db.collection("approved").onSnapshot(q=>{approved={};q.docs.forEach(x=>approved[x.id]=x.data());loaded=true;render();list()},fail);
   
+  db.collection("accepts").onSnapshot(q=>{accepts={};q.docs.forEach(x=>accepts[x.id]=x.data());render()},()=>{});
   db.collection("players").onSnapshot(s=>{
     players=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>a.at-b.at);
     render()},fail);
@@ -399,6 +523,14 @@ $("af").onsubmit=async e=>{
 ask();
 </script>
 <script>
+// Wild Rift item icons from wildriftfire.com
+(()=>{
+  const items=new Map("Death's Dance|Thornmail|Warmog's Armor|Ardent Censer|Whispering Circlet|Eclipse|Mercury's Treads|Plated Steelcaps|The Collector|Stormsurge|Harmonic Echo|Frozen Heart|Echoes of Helia|Unending Despair|Amaranth's Twinguard|Mortal Reminder|Banshee's Veil|Magnetic Blaster|Serylda's Grudge|Blade of the Ruined King|Trinity Force|Mercurial Scimitar|Youmuu's Ghostblade|Serpent's Fang|Infinity Orb|Oceanid's Trident|Cryptbloom|Void Staff|Rabadon's Deathcap|Yun Tal Wildarrows|Lord Dominik's Regard|Mikael's Blessing|Berserker's Greaves|Ionian Boots of Lucidity|Stormrazor|Infinity Edge|Radiant Virtue|Boots of Mana|Heartsteel|Guardian Angel|Bloodthirster|Hullbreaker|Sterak's Gage|Kaenic Rookern|Randuin's Omen|Guinsoo's Rageblade|Luden's Echo|Edge of Night|Blackfire Torch|Archangel's Staff|Riftmaker|Liandry's Torment|Terminus|Sundered Sky|Spear of Shojin|Lich Bane|Staff of Flowing Water|Maw of Malmortius|Black Cleaver|Manamune|Dusk and Dawn|Iceborn Gauntlet|Knight's Vow|Runaan's Hurricane|Duskblade of Draktharr|Sunfire Aegis|Hollow Radiance|Essence Reaver|Kraken Slayer|Gargoyle Stoneplate|Boots of Dynamism|Gluttonous Greaves|Zhonya's Hourglass|Morellonomicon|Zeke's Convergence|Force of Nature|Mantle of the Twelfth Hour|Dead Man's Plate|Dawnshroud|Horizon Focus|Wit's End|Navori Quickblades|Overlord's Bloodmail|Abyssal Mask|Stridebreaker|Galeforce|Statikk Shiv|Immortal Shieldbow|Bloodletter's Curse|Hextech Rocketbelt|Rylai's Crystal Scepter|Nashor's Tooth|Hexoptics C44|Goredrinker|Yordle Trap|Locket of the Iron Solari|Divine Sunderer|Redemption|Malignance|Winter's Approach|Soul Transfer|Titanic Hydra|Experimental Hexplate|Shurelya's Battlesong|Phantom Dancer|Chempunk Chainsword|Rapid Firecannon|Fiendhunter Bolts|Imperial Mandate|Cosmic Drive|Rod of Ages".split("|").map(n=>[n,"https://www.wildriftfire.com/images/items/"+n.toLowerCase().replace(/'/g,"").replace(/ /g,"-")+".png"]));
+  window.itemSrc=n=>items.get(n);window.itemNames=[...items.keys()].sort();
+  document.getElementById("items").replaceChildren(...window.itemNames.map(n=>new Option(n)));
+})();
+</script>
+<script>
 // champion portraits from Riot's Data Dragon
 (async()=>{
   const base="https://ddragon.leagueoflegends.com",key=t=>t.toLowerCase().replace(/[^a-z]/g,"");
@@ -413,7 +545,8 @@ ask();
     const i=document.createElement("img");i.src=src;i.alt="";const size=n.closest(".tiles.last")?80:n.closest(".tier button,.tiles,.board")?48:32;
     i.width=i.height=size;i.style.cssText="vertical-align:middle;margin-right:.4rem"+(size===80||n.closest(".tier button,.tiles")?";display:block;margin:0 auto .2rem":"");
     n.dataset.ic=1;n.prepend(i)});
-  window.champSrc=n=>map.get(key(n));render();
+  window.champSrc=n=>map.get(key(n));
+  render();
   new MutationObserver(paint).observe(main,{childList:true,subtree:true});paint();
   const list=document.getElementById("champs"),fill=()=>{if(list.options.length<data.length)list.replaceChildren(...data.map(c=>new Option(c.name)))};
   new MutationObserver(fill).observe(list,{childList:true});fill();
