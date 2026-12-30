@@ -310,6 +310,7 @@ window.importGames=importGames;
 const myLanes=()=>(!owner&&approved[me]?.lanes)||null;
 function render(){
   checks();
+  setTimeout(autoRead);
   $("imp").hidden=!owner;
   $("seats").hidden=!owner;
   $("undo").hidden=!owner||!game.games?.[0]?.teams[0].list[0].delta;
@@ -670,6 +671,23 @@ function details(g){
       catch(err){read.disabled=false;say("Could not read it: "+err.message)}};
     d.append(read)}
   d.append(grid,save);return d;
+}
+// organiser only, while the site is open: read a newly recorded game and save it.
+// A game is tried once per visit; if not all 10 players are found, nothing is saved.
+const tried=new Set();let reading=false;
+async function autoRead(){
+  if(!owner||reading||!window.server?.readStats)return;
+  const g=(game.games||[]).find(g=>g.auto&&g.draw&&!tried.has(g.draw));if(!g)return;
+  reading=true;tried.add(g.draw);
+  const key=g.no+":"+g.at,e=edits[key]||(edits[key]={v:{},mvp:""});
+  try{
+    say("Reading the screenshot…");
+    const n=await readStats(g,e);
+    if(!(game.games||[]).some(o=>o.no===g.no&&o.at===g.at&&o.auto)){}
+    else if(n===10)await write(()=>db.doc("game/current").set(withDetails(g.no,e)),"Stats added. Check the champions.");
+    else{e.open=true;render();say("Filled in "+n+" of 10 players. Check them, then save.")}
+  }catch(err){say("Could not read it: "+err.message)}
+  reading=false;autoRead();
 }
 // in-game names have no #tag and long ones are cut off with "..."
 const plain=n=>String(n||"").split("#")[0].normalize("NFD").replace(/[\u0300-\u036f\s]/g,"").toLowerCase();
