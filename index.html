@@ -127,6 +127,9 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
 .res{margin-bottom:.6rem;padding:.6rem .8rem;background:var(--card);border-left:3px solid var(--blue)}
 .res.red{border-color:var(--red)}.res.mine{padding:.9rem}.res.mine label{display:block;margin-top:.4rem}.res.mine>strong{color:var(--gold)}.res a{margin-left:.5rem}.res.mine a{display:inline-block;margin:.4rem 0 0}
 #stay.soon span{color:var(--gold);font-weight:700}
+
+/* page background: a faded champion splash, a different one on each visit */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bgart,none) center top/cover no-repeat;opacity:.22}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -938,6 +941,22 @@ ask();
   window.itemSrc=n=>items.get(n);window.itemNames=[...items.keys()].sort();
   document.getElementById("items").replaceChildren(...window.itemNames.map(n=>new Option(n)));
 })();
+</script>
+<script>
+// Riot's champion art: each page always has its own champion and skin
+(()=>{const art={"#play":"Yasuo","#ladder":"Ezreal","#stats":"Ahri","#apply":"Jinx","#rules":"LeeSin"};
+  const cdn="https://ddragon.leagueoflegends.com",skins=new Map();
+  let page=null;
+  const version=fetch(cdn+"/api/versions.json").then(r=>r.json()).then(v=>v[0]);
+  const skinsOf=name=>{
+    if(!skins.has(name))skins.set(name,version.then(v=>fetch(cdn+"/cdn/"+v+"/data/en_US/champion/"+name+".json")).then(r=>r.json()).then(j=>j.data[name].skins.filter(s=>s.num&&!s.parentSkin).map(s=>s.num)).catch(()=>[]));
+    return skins.get(name)};
+  async function change(){
+    const now=location.hash.split("=")[0]||"#play";if(now===page)return;page=now;
+    const name=art[now]||"Akali",list=await skinsOf(name);
+    if(page!==now)return;
+    document.documentElement.style.setProperty("--bgart",'url("'+cdn+"/cdn/img/champion/splash/"+name+"_"+(list[0]||0)+'.jpg")')}
+  addEventListener("hashchange",change);change()})();
 </script>
 <script>
 // champion portraits from Riot's Data Dragon
