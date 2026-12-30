@@ -132,6 +132,7 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bgart,none) center top/cover no-repeat;opacity:.22}
 #waiting{margin-top:2rem}#waiting h2{display:inline;margin-right:.6rem}#waitlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem 1rem;margin-top:1rem}#waitlist .whoname{display:flex;align-items:center;gap:.6rem;min-width:0}#waitlist [hidden]{display:none}#waitlist strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bigname{font-size:clamp(3rem,11vw,8rem);line-height:1;margin:1rem 0;overflow-wrap:anywhere}.startmmr{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.startmmr b{font-size:3.5rem;line-height:1}.startpips{display:flex;gap:6px}.startpips i{width:10px;height:40px;background:#8b93b833}.whois{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin:1.2rem 0}.whois span{display:flex;align-items:center;gap:.5rem}.whois small{border:1px solid var(--gold);color:var(--gold);padding:0 .35rem}.whois strong{overflow-wrap:anywhere;user-select:all}
+.whois .logo{width:22px;height:22px;flex:none;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}.whois .riot{background:#d32936;--logo:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/riotgames.svg")}.whois .discord{background:#5865f2;--logo:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/discord.svg")}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -578,9 +579,9 @@ function profile(){
   if(!location.hash.startsWith("#player="))return;
   const id=decodeURIComponent(location.hash.slice(8)),r=game.record[id],box=$("page-player");
   const back=el("a","← Back to ladder");back.href="#ladder";back.style.color="var(--gold)";
-  if(!r){const h=el("h1",(approved[id]?.name||"").split("#")[0]),line=el("div",""),pips=el("span","");h.className="bigname";line.className="startmmr";pips.className="startpips";
+  if(!r){const h=el("h1",(approved[id]?.name||"").split("#")[0]),line=el("div",""),pips=el("span","");h.className="bigname";const top=el("div","");top.className="hero";top.append(h);if(approved[id]){const lane=approved[id].lanes?.[0];hero(top,{name:approved[id].name,by:lane?{[lane]:[0,1]}:{}})}line.className="startmmr";pips.className="startpips";
     for(let n=0;n<PLACEMENT;n++)pips.append(el("i",""));line.append(el("b","1500"),pips,el("small",PLACEMENT+" games to go"));
-    return box.replaceChildren(back,h,...(approved[id]?[line]:[]),...whoIs(id),el("p","No games recorded for this player yet."))}
+    return box.replaceChildren(back,top,...(approved[id]?[line]:[]),...whoIs(id),el("p","No games recorded for this player yet."))}
   const t=[0,0,0,0,0,0];Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>t[q]+=n));
   const [,g,k,d,a,mvps]=t,games=r.w+r.l,ids=Object.keys(game.record).sort((x,y)=>rating(y)-rating(x));
   const avg=n=>(n/(g||1)).toFixed(1);
@@ -602,7 +603,7 @@ let histOpen=false,openGames=new Set();
 const discords=new Map();
 function whoIs(id){
   if(!owner||!approved[id])return[];
-  const line=el("div",""),chip=(label,text)=>{const c=el("span",""),v=el("strong",text);c.append(el("small",label),v);line.append(c);return v};
+  const line=el("div",""),chip=(label,text)=>{const c=el("span",""),v=el("strong",text);const logo=el("i","");logo.className="logo "+label.toLowerCase();logo.title=label;logo.setAttribute("role","img");logo.setAttribute("aria-label",label);c.append(logo,v);line.append(c);return v};
   line.className="whois";chip("Riot",approved[id].name);const dc=chip("Discord","…");
   if(!discords.has(id)&&window.server?.discord)discords.set(id,window.server.discord(id));
   (discords.get(id)||Promise.reject()).then(d=>{dc.textContent=d?.username||"not found"},()=>{discords.delete(id);dc.textContent="not available"});
@@ -862,7 +863,7 @@ $("impgo").onclick=async()=>{
   catch(e){say("Could not import. Paste the whole text, and check you are the organiser.")}
   $("impgo").disabled=false;
 };
-const laneChamps={Baron:["Garen","Darius","Camille","Fiora"],Jungle:["Lee Sin","Vi","Graves","Kha'Zix"],Mid:["Ahri","Yasuo","Orianna","Zed"],Dragon:["Jinx","Ezreal","Kai'Sa","Caitlyn"],Support:["Thresh","Lulu","Leona","Nami"]};
+const laneChamps={Baron:"Garen|Darius|Camille|Fiora|Aatrox|Gwen|Irelia|Jax|Malphite|Nasus|Ornn|Renekton|Riven|Sett|Shen|Yone".split("|"),Jungle:"Lee Sin|Vi|Graves|Kha'Zix|Amumu|Diana|Evelynn|Hecarim|Jarvan IV|Kayn|Nocturne|Shyvana|Warwick|Xin Zhao|Master Yi|Lillia".split("|"),Mid:"Ahri|Yasuo|Orianna|Zed|Akali|Akshan|Aurelion Sol|Fizz|Galio|Kassadin|Katarina|Syndra|Veigar|Vex|Twisted Fate|Ziggs".split("|"),Dragon:"Jinx|Ezreal|Kai'Sa|Caitlyn|Ashe|Draven|Jhin|Kalista|Lucian|Miss Fortune|Samira|Sivir|Tristana|Varus|Vayne|Xayah".split("|"),Support:"Thresh|Lulu|Leona|Nami|Alistar|Blitzcrank|Braum|Janna|Karma|Nautilus|Rakan|Senna|Seraphine|Sona|Soraka|Yuumi".split("|")};
 const hash=s=>[...s].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
 const played=lanes=>Object.values(lanes).reduce((n,a)=>n+a[1],0);
 const topChamps=r=>Object.entries(r.c||{}).sort((a,b)=>played(b[1])-played(a[1])).map(x=>x[0]);
@@ -870,10 +871,14 @@ const topChamps=r=>Object.entries(r.c||{}).sort((a,b)=>played(b[1])-played(a[1])
 function face(r){
   const lane=Object.entries(r.by||{}).sort((a,b)=>b[1][1]-a[1][1])[0]?.[0]||"Mid";
   const own=Object.entries(r.c||{}).filter(x=>x[1][lane]).sort((a,b)=>b[1][lane][1]-a[1][lane][1])[0];
-  return own?own[0]:laneChamps[lane][hash(r.name)%4];
+  return own?own[0]:laneChamps[lane][hash(r.name)%laneChamps[lane].length];
 }
 function avatar(r){
-  const src=window.champSrc&&window.champSrc(face(r)),a=el(src?"img":"i",src?"":[...r.name][0].toUpperCase());a.className="av";if(src){a.src=src;a.alt=""}return a;
+  const champ=face(r),src=window.champSrc&&window.champSrc(champ),a=el(src?"img":"i",src?"":[...r.name][0].toUpperCase());a.className="av";
+  if(src){a.src=src;a.alt="";
+    // then swap in the player's own skin, the same one as on their page
+    window.skinArt&&window.skinArt(champ,hash(r.name)).then(url=>{if(!url)return;const tile=url.replace("/splash/","/tiles/"),probe=new Image();probe.onload=()=>a.src=tile;probe.src=tile})}
+  return a;
 }
 async function hero(box,r){
   if(!r){box.dataset.art="";box.style.backgroundImage="";box.classList.remove("art");return}
