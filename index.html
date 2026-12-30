@@ -58,6 +58,8 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
 .av{width:44px;height:52px;flex:none;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#39425c;display:grid;place-items:center;font-style:normal}.whoname{display:flex;align-items:center;gap:.6rem;min-width:0}.whoname strong{min-width:0;overflow-wrap:anywhere;font-size:1.15rem}#podium i img{width:100%;height:100%;object-fit:cover}#podium i{overflow:hidden}
 .srow,#stats li{grid-template-columns:1.5rem minmax(0,1fr) 7rem 3rem 3.2rem 2.5rem 3.2rem!important;align-items:center}.champs3{display:flex;gap:3px}.champs3 img{width:32px;height:32px;object-fit:cover}
 @media(max-width:700px){.champs3{display:none!important}.srow,#stats li{grid-template-columns:1.2rem minmax(0,1fr) 2.4rem 2.8rem 2rem 2.8rem!important;gap:.35rem!important}.av{width:30px;height:36px}.hero.art{min-height:18rem}}
+.lanes-of{margin-left:auto;align-self:center}.tier div.detail,.tier .detail div{display:block}.tier .detail .nums,.tier .detail .pair{display:flex}.tier .detail{order:0}
+@media(max-width:899px){.tier .detail{flex-basis:calc(100% + 3.5rem);width:calc(100% + 3.5rem);margin-left:-3.5rem;padding:0;box-sizing:border-box}.tier .detail .art{width:100%;aspect-ratio:1;max-height:none;object-position:center}.tier .detail .art+.info{margin-top:-6rem;position:relative;padding-top:2.5rem;background:linear-gradient(transparent,var(--card) 6rem)}.detail .info{padding:.5rem 1rem 1rem}.detail .info h2{font-size:3rem;line-height:1}}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -353,20 +355,27 @@ function tiers(lane){
     const row=el("section",""),box=el("div","");row.className="tier";
     box.append(...xs.map(x=>{const src=window.champSrc&&window.champSrc(x.name),b=el("button",src?"":x.name);b.type="button";b.title=x.name;b.setAttribute("aria-label",x.name);b.setAttribute("aria-pressed",sel===x.name);
       if(src){const i=document.createElement("img");i.src=src;i.alt="";b.className="icon";b.append(i)}
-      b.onclick=()=>{sel=x.name;stats();const d=$("tiers").querySelector(".detail");if(d&&innerWidth<900)d.scrollIntoView({behavior:"smooth",block:"nearest"})};return b}));
+      // keep the tapped champion where it is on screen; on phones a second tap closes the details
+      b.onclick=()=>{const top=b.getBoundingClientRect().top;sel=sel===x.name&&innerWidth<900?"":x.name;stats();
+        const again=$("tiers").querySelector('.tier button[title="'+CSS.escape(x.name)+'"]');if(again)scrollBy(0,again.getBoundingClientRect().top-top)};return b}));
     row.append(el("strong",label),box);return row}).filter(Boolean);
-  const x=all[sel]||list[0];
-  if(!x)return $("tiers").replaceChildren(el("p","No champions recorded"+(lane?" for "+lane:"")+" yet."));
+  const phone=innerWidth<900,x=all[sel]||(phone?null:list[0]);
+  if(!list.length)return $("tiers").replaceChildren(el("p","No champions recorded"+(lane?" for "+lane:"")+" yet."));
+  if(!x){const only=el("div","");only.append(...nodes);return $("tiers").replaceChildren(only)}
   const [,g,k,d,a]=x.t,panel=el("aside",""),left=el("div",""),wrap=el("div",""),numbers=el("div","");
   panel.className="detail";wrap.className="tierwrap";numbers.className="nums";left.append(...nodes);
   const src=(window.champArt&&window.champArt(x.name))||(window.champSrc&&window.champSrc(x.name));
   if(src){const i=document.createElement("img");i.src=src;i.alt=x.name;i.className="art";i.onerror=()=>i.remove();panel.append(i)}
   numbers.append(...[[pct(x)+"%","won"],[g,g===1?"game":"games"],[((k+a)/(d||1)).toFixed(1),"KDA"]].map(([top,bottom])=>{const n=el("div","");n.append(el("strong",top),el("small",bottom));return n}));
   const lanes=el("div","");lanes.append(...roles.filter(r=>Object.values(game.record).some(p=>p.c?.[x.name]?.[r])).map(r=>{const i=icon(r);i.setAttribute("aria-label",r);i.removeAttribute("aria-hidden");return i}));
-  panel.append(el("h2",x.name),numbers,lanes,el("p","Best players"),...Object.entries(x.p).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][0]-a[1][0]).map(([n,v])=>{
+  const info=el("div",""),name=el("h2",x.name);info.className="info";name.dataset.ic=1;lanes.className="lanes-of";numbers.append(lanes);panel.append(info);
+  info.append(name,numbers,el("p","Best players"),...Object.entries(x.p).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][0]-a[1][0]).map(([n,v])=>{
     const line=el("div",""),who=el("a",n),id=Object.keys(game.record).find(i=>game.record[i].name===n);line.className="pair";who.href="#player="+encodeURIComponent(id);who.style.color="inherit";
     line.append(who,el("span",v[0]+" of "+v[1]+" won"));return line}));
   wrap.append(left,panel);$("tiers").replaceChildren(wrap);
+  if(phone){ // put the details under the row of the tapped champion
+    const picked=left.querySelector('.tier button[aria-pressed="true"]');
+    if(picked){let last=picked;while(last.nextElementSibling&&last.nextElementSibling.offsetTop===picked.offsetTop)last=last.nextElementSibling;last.after(panel)}}
 }
 ["mplayers","mtier"].forEach(id=>document.getElementById(id).onclick=()=>{tier=id==="mtier";$("mplayers").setAttribute("aria-pressed",!tier);$("mtier").setAttribute("aria-pressed",tier);stats()});
 function list(){
