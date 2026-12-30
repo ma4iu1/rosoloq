@@ -653,7 +653,7 @@ function details(g){
   if(g.draw&&window.server?.readStats){
     const read=el("button","Read stats from screenshot");read.type="button";
     read.onclick=async()=>{read.disabled=true;say("Reading the screenshot…");
-      try{const n=await readStats(g,e);e.open=true;render();say("Filled in "+n+" of 10 players. Check them, then save.")}
+      try{const n=await readStats(g,e);e.open=true;render();say("Filled in "+n+" of 10 players. Check them, then save.");if(window.lostPictures)say("Stats filled, but the item pictures did not load.")}
       catch(err){read.disabled=false;say("Could not read it: "+err.message)}};
     d.append(read)}
   d.append(grid,save);return d;
@@ -669,6 +669,7 @@ async function readStats(g,e){
   let data,fail;
   for(const k of [0,1]){try{data=await window.server.readStats(drawFile(g.draw,k));break}catch(err){fail=err}}
   if(!data)throw fail;
+  window.lostPictures=data.pictures===0;
   const all=g.teams.flatMap(t=>t.list),done=new Set();
   for(const row of data.players||[]){
     const x=matchName(row.name,all);if(!x||done.has(x.id))continue;
@@ -922,6 +923,8 @@ ask();
 // Wild Rift item icons from wildriftfire.com
 (()=>{
   const items=new Map("Death's Dance|Thornmail|Warmog's Armor|Ardent Censer|Whispering Circlet|Eclipse|Mercury's Treads|Plated Steelcaps|The Collector|Stormsurge|Harmonic Echo|Frozen Heart|Echoes of Helia|Unending Despair|Amaranth's Twinguard|Mortal Reminder|Banshee's Veil|Magnetic Blaster|Serylda's Grudge|Blade of the Ruined King|Trinity Force|Mercurial Scimitar|Youmuu's Ghostblade|Serpent's Fang|Infinity Orb|Oceanid's Trident|Cryptbloom|Void Staff|Rabadon's Deathcap|Yun Tal Wildarrows|Lord Dominik's Regard|Mikael's Blessing|Berserker's Greaves|Ionian Boots of Lucidity|Stormrazor|Infinity Edge|Radiant Virtue|Boots of Mana|Heartsteel|Guardian Angel|Bloodthirster|Hullbreaker|Sterak's Gage|Kaenic Rookern|Randuin's Omen|Guinsoo's Rageblade|Luden's Echo|Edge of Night|Blackfire Torch|Archangel's Staff|Riftmaker|Liandry's Torment|Terminus|Sundered Sky|Spear of Shojin|Lich Bane|Staff of Flowing Water|Maw of Malmortius|Black Cleaver|Manamune|Dusk and Dawn|Iceborn Gauntlet|Knight's Vow|Runaan's Hurricane|Duskblade of Draktharr|Sunfire Aegis|Hollow Radiance|Essence Reaver|Kraken Slayer|Gargoyle Stoneplate|Boots of Dynamism|Gluttonous Greaves|Zhonya's Hourglass|Morellonomicon|Zeke's Convergence|Force of Nature|Mantle of the Twelfth Hour|Dead Man's Plate|Dawnshroud|Horizon Focus|Wit's End|Navori Quickblades|Overlord's Bloodmail|Abyssal Mask|Stridebreaker|Galeforce|Statikk Shiv|Immortal Shieldbow|Bloodletter's Curse|Hextech Rocketbelt|Rylai's Crystal Scepter|Nashor's Tooth|Hexoptics C44|Goredrinker|Yordle Trap|Locket of the Iron Solari|Divine Sunderer|Redemption|Malignance|Winter's Approach|Soul Transfer|Titanic Hydra|Experimental Hexplate|Shurelya's Battlesong|Phantom Dancer|Chempunk Chainsword|Rapid Firecannon|Fiendhunter Bolts|Imperial Mandate|Cosmic Drive|Rod of Ages".split("|").map(n=>[n,"https://www.wildriftfire.com/images/items/"+n.toLowerCase().replace(/'/g,"").replace(/ /g,"-")+".png"]));
+    // upgraded boots and support items, pictures from wildriftalpha.com with permission
+  for(const [n,id] of Object.entries({"Gunmetal Greaves": "2412", "Chainlaced Crushers": "2413", "Armored Advance": "2414", "Spellslinger's Shoes": "2417", "Armorcrusher Boots": "2418", "Crimson Lucidity": "2415", "Immortal Treads": "2416", "Black Mist Scythe": "2164", "Bulwark of the Mountain": "2165"}))items.set(n,"https://www.wildriftalpha.com/images/items/wr/"+id+".webp");
   window.itemSrc=n=>items.get(n);window.itemNames=[...items.keys()].sort();
   document.getElementById("items").replaceChildren(...window.itemNames.map(n=>new Option(n)));
 })();
