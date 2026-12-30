@@ -486,7 +486,8 @@ function checks(){
   if(!live.teams)return box.replaceChildren(...readyCheck());
   // somebody waiting in the queue sees the accept box above the running game
   const queue=readyCheck();
-  if(!live.draw||!window.shots)return box.replaceChildren(...queue);
+  // only the ten in this game (and the organiser, to reject a wrong picture) see the result steps
+  if(!live.draw||!window.shots||!owner&&!live.teams.some(t=>t.list.some(x=>x.id===me)))return box.replaceChildren(...queue);
   const all=live.teams.flatMap(t=>t.list),count=all.filter(accepted).length;
   const nodes=[el("h2","Before the result"),el("p",count===10?"After the game, one player from each team adds the end screen.":count+" of 10 accepted. Each team then adds one end of game screenshot.")];
   // your own team first, with the buttons; the other team is a single line
