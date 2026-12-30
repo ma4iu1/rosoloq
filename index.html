@@ -228,7 +228,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   "Show up if you take a seat, play your lane and keep it friendly.":"Dacă ocupi un loc, apari la meci, joacă-ți lane-ul și păstrează atmosfera prietenoasă.",
   "Inhouse pe budget is a fan project using assets owned by Riot Games under the “Legal Jibber Jabber” policy. Riot Games does not endorse or sponsor it.":"Inhouse pe budget este un proiect de fani care folosește materiale deținute de Riot Games, conform politicii „Legal Jibber Jabber”. Riot Games nu îl susține și nu îl sponsorizează."};
   document.querySelectorAll("main p").forEach(p=>{const h=long[p.textContent.trim()];if(h)p.innerHTML=h});
-  const words={"Players in queue (organiser only)":"Jucători în coadă (doar organizatorul)","Not played yet":"Încă n-au jucat","Read stats from screenshot":"Citește statisticile din captură","Edit champions, items and KDA":"Modifică campionii, itemele și KDA","Someone else played…":"A jucat altcineva…","Player changed.":"Jucător schimbat.","Reading the screenshot…":"Se citește captura…","Stay":"Rămân","Your seat is yours for 15 more minutes.":"Locul rămâne al tău încă 15 minute.","No games recorded yet.":"Niciun meci înregistrat încă.","Your team":"Echipa ta","After the game, one player from each team adds the end screen.":"După meci, câte un jucător din fiecare echipă adaugă ecranul de final.","Blue team: screenshot sent":"Echipa albastră: captură trimisă","Blue team: screenshot sent, says Victory":"Echipa albastră: captură trimisă, spune Victory","Blue team: screenshot sent, says Defeat":"Echipa albastră: captură trimisă, spune Defeat","Blue team: not everyone has accepted":"Echipa albastră: nu au acceptat toți","Blue team: waiting for screenshot":"Echipa albastră: se așteaptă captura","Red team: screenshot sent":"Echipa roșie: captură trimisă","Red team: screenshot sent, says Victory":"Echipa roșie: captură trimisă, spune Victory","Red team: screenshot sent, says Defeat":"Echipa roșie: captură trimisă, spune Defeat","Red team: not everyone has accepted":"Echipa roșie: nu au acceptat toți","Red team: waiting for screenshot":"Echipa roșie: se așteaptă captura","Record result (organiser only)":"Trece rezultatul (doar organizator)","Match found":"Meci găsit","In placement":"În plasament","5 games, then a rank and a place.":"5 meciuri, apoi un rank și un loc.","Most played":"Cele mai jucate","Best players":"Cei mai buni jucători","won":"victorii","game":"meci","games":"meciuri","Time is up.":"Timpul a expirat.","Match ready":"Meci pregătit","Accept":"Accept","Decline":"Refuz","Do you accept this game?":"Accepți meciul?","You accepted. Waiting for the others.":"Ai acceptat. Îi așteptăm pe ceilalți.","Did your team win?":"A câștigat echipa ta?","The two sides disagree, so the organiser decides.":"Cele două echipe nu sunt de acord, decide organizatorul.","Save details":"Salvează detaliile","Add champions, KDA and MVP":"Adaugă campioni, KDA și MVP","Undo last game":"Anulează ultimul meci","Game removed.":"Meci șters.","Play":"Joacă","Ladder":"Clasament","Stats":"Statistici","Apply":"Înscriere","Rules":"Reguli","Pick your role":"Alege-ți rolul","Ten players, two per lane, two even teams.":"Zece jucători, câte doi pe lane, două echipe egale.","Join":"Intră","Leave":"Ieși","Full":"Ocupat","Connecting…":"Se conectează…","Draw teams":"Trage echipele","Games":"Meciuri","Import games":"Importă meciuri","Import":"Importă","Find a player":"Caută un jucător","Everyone starts at 1500 MMR. Beating a stronger team earns more.":"Toți pornesc cu 1500 MMR. O victorie contra unei echipe mai puternice aduce mai mult.","Player":"Jucător","Record":"Scor","Win rate":"Victorii","Players":"Jucători","Tier list":"Tier list","All lanes":"Toate lane-urile","All":"Toate","Won":"Victorie","Lost":"Înfrângere","Back":"Înapoi","Continue":"Continuă","Send":"Trimite","Applications":"Înscrieri","Approve or revoke here.":"Aprobă sau revocă aici.","Joining":"Înscriere","The game":"Meciul","Accepting a match":"Acceptarea meciului","Screenshots":"Capturi de ecran","Ranks":"Rank-uri","Fair play":"Fair play",
+  const words={"Players in queue (organiser only)":"Jucători în coadă (doar organizatorul)","Not played yet":"Încă n-au jucat","Read stats from screenshot":"Citește statisticile din captură","Edit champions, items and KDA":"Modifică campionii, itemele și KDA","Someone else played…":"A jucat altcineva…","Game A":"Meciul A","Game B":"Meciul B","Both games are being played":"Se joacă ambele meciuri","The queue is full. The next game starts when one of them finishes.":"Coada e plină. Următorul meci începe când se termină unul.","You are already in a game.":"Ești deja într-un meci.","Player changed.":"Jucător schimbat.","Reading the screenshot…":"Se citește captura…","Stay":"Rămân","Your seat is yours for 15 more minutes.":"Locul rămâne al tău încă 15 minute.","No games recorded yet.":"Niciun meci înregistrat încă.","Your team":"Echipa ta","After the game, one player from each team adds the end screen.":"După meci, câte un jucător din fiecare echipă adaugă ecranul de final.","Blue team: screenshot sent":"Echipa albastră: captură trimisă","Blue team: screenshot sent, says Victory":"Echipa albastră: captură trimisă, spune Victory","Blue team: screenshot sent, says Defeat":"Echipa albastră: captură trimisă, spune Defeat","Blue team: not everyone has accepted":"Echipa albastră: nu au acceptat toți","Blue team: waiting for screenshot":"Echipa albastră: se așteaptă captura","Red team: screenshot sent":"Echipa roșie: captură trimisă","Red team: screenshot sent, says Victory":"Echipa roșie: captură trimisă, spune Victory","Red team: screenshot sent, says Defeat":"Echipa roșie: captură trimisă, spune Defeat","Red team: not everyone has accepted":"Echipa roșie: nu au acceptat toți","Red team: waiting for screenshot":"Echipa roșie: se așteaptă captura","Record result (organiser only)":"Trece rezultatul (doar organizator)","Match found":"Meci găsit","In placement":"În plasament","5 games, then a rank and a place.":"5 meciuri, apoi un rank și un loc.","Most played":"Cele mai jucate","Best players":"Cei mai buni jucători","won":"victorii","game":"meci","games":"meciuri","Time is up.":"Timpul a expirat.","Match ready":"Meci pregătit","Accept":"Accept","Decline":"Refuz","Do you accept this game?":"Accepți meciul?","You accepted. Waiting for the others.":"Ai acceptat. Îi așteptăm pe ceilalți.","Did your team win?":"A câștigat echipa ta?","The two sides disagree, so the organiser decides.":"Cele două echipe nu sunt de acord, decide organizatorul.","Save details":"Salvează detaliile","Add champions, KDA and MVP":"Adaugă campioni, KDA și MVP","Undo last game":"Anulează ultimul meci","Game removed.":"Meci șters.","Play":"Joacă","Ladder":"Clasament","Stats":"Statistici","Apply":"Înscriere","Rules":"Reguli","Pick your role":"Alege-ți rolul","Ten players, two per lane, two even teams.":"Zece jucători, câte doi pe lane, două echipe egale.","Join":"Intră","Leave":"Ieși","Full":"Ocupat","Connecting…":"Se conectează…","Draw teams":"Trage echipele","Games":"Meciuri","Import games":"Importă meciuri","Import":"Importă","Find a player":"Caută un jucător","Everyone starts at 1500 MMR. Beating a stronger team earns more.":"Toți pornesc cu 1500 MMR. O victorie contra unei echipe mai puternice aduce mai mult.","Player":"Jucător","Record":"Scor","Win rate":"Victorii","Players":"Jucători","Tier list":"Tier list","All lanes":"Toate lane-urile","All":"Toate","Won":"Victorie","Lost":"Înfrângere","Back":"Înapoi","Continue":"Continuă","Send":"Trimite","Applications":"Înscrieri","Approve or revoke here.":"Aprobă sau revocă aici.","Joining":"Înscriere","The game":"Meciul","Accepting a match":"Acceptarea meciului","Screenshots":"Capturi de ecran","Ranks":"Rank-uri","Fair play":"Fair play",
   "Sign out":"Deconectare","Sign in with Discord":"Conectează-te cu Discord","Sign in with Google":"Conectează-te cu Google","Not saved. You may not have permission, so ask the organiser.":"Nu s-a salvat. Poate nu ai permisiune, întreabă organizatorul.","No games yet.":"Niciun meci încă.","Remove":"Scoate","Removed.":"Scos.","Red team":"Echipa roșie","Blue team":"Echipa albastră","Red":"Roșu","Blue":"Albastru","Red won":"A câștigat Roșu","Blue won":"A câștigat Albastru","Result saved.":"Rezultat salvat.","Skip the checks and record the result anyway":"Sari peste verificări și trece rezultatul oricum","Record a winner to start the ladder.":"Trece un câștigător ca să pornească clasamentul.","Before the result":"Înainte de rezultat","Everyone accepted":"Toți au acceptat","No screenshot yet":"Nicio captură încă","No screenshot yet.":"Nicio captură încă.","I'm playing":"Joc","Accepted.":"Acceptat.","Add your team's screenshot:":"Adaugă captura echipei tale:","Uploading…":"Se încarcă…","The screenshot did not upload. Try again.":"Captura nu s-a încărcat. Încearcă din nou.","Screenshot added.":"Captură adăugată.","View screenshot":"Vezi captura","Reject":"Respinge","Screenshot removed.":"Captură ștearsă.","Add item":"Adaugă item","Played by":"Jucat de","Name added.":"Nume adăugat.","Revoke":"Revocă","Approve":"Aprobă","That Riot ID is already approved.":"Acest Riot ID e deja aprobat.","Approval removed.":"Aprobare retrasă.","Approved.":"Aprobat.","← Back to ladder":"← Înapoi la clasament","No games recorded for this player yet.":"Acest jucător nu are meciuri încă.","Top champions":"Campioni preferați","None recorded yet.":"Nimic înregistrat încă.","Last 10":"Ultimele 10","No champion":"Fără campion","MMR over recent games":"MMR în ultimele meciuri","Nothing yet.":"Nimic încă.","Best with":"Cel mai bine cu","Worst with":"Cel mai rău cu","won and lost together":"victorii și înfrângeri împreună","won and lost against them":"victorii și înfrângeri contra lor","Nemesis":"Nemesis","Remove screenshot":"Șterge captura","Could not remove it.":"Nu s-a putut șterge.","End of game screenshot":"Captura de final","Add the end of game screenshot:":"Adaugă captura de final:","Not uploaded. Someone may have added one already, so refresh.":"Nu s-a încărcat. Poate a adăugat altcineva una, dă refresh.","● Live":"● În desfășurare","Now":"Acum","Just now":"Chiar acum","Red side":"Partea roșie","Blue side":"Partea albastră","Still loading, try again.":"Încă se încarcă, încearcă din nou.","Could not import. Paste the whole text, and check you are the organiser.":"Nu s-a putut importa. Lipește tot textul și verifică dacă ești organizator.","No games recorded":"Niciun meci înregistrat","You left your seat.":"Ai renunțat la loc.","Apply to play. If you already applied, wait for approval.":"Înscrie-te ca să joci. Dacă te-ai înscris deja, așteaptă aprobarea.","Teams drawn.":"Echipele au fost trase.","Sign in to register.":"Conectează-te ca să te înscrii.","Could not load. Refresh the page.":"Nu s-a putut încărca. Dă refresh.","What is your Riot ID?":"Care e Riot ID-ul tău?","Name#TAG, exactly as it shows in game.":"Nume#TAG, exact cum apare în joc.","What is your rank?":"Ce rank ai?","Pick your current Wild Rift rank.":"Alege rank-ul tău actual din Wild Rift.","What is your main lane?":"Care e lane-ul tău principal?","Pick one.":"Alege unul.","What is your second lane?":"Care e al doilea lane?","What is your third lane?":"Care e al treilea lane?","You can only join your three lanes.":"Poți juca doar pe cele trei lane-uri ale tale.","Not your lane":"Nu e lane-ul tău","Seated players (organiser only)":"Jucători înscriși (doar organizatorul)","Approve new lanes":"Aprobă noile lane-uri","Lanes approved.":"Lane-uri aprobate.","Saved.":"Salvat.","It has to be different from your main lane.":"Trebuie să fie diferit de cel principal.","Pick or type an answer first.":"Alege sau scrie un răspuns mai întâi.","Add your # and tag, like Name#TAG.":"Adaugă # și tag-ul, ca Nume#TAG.","Sign in to apply.":"Conectează-te ca să te înscrii.","Application sent. Wait for the organiser to approve you.":"Înscriere trimisă. Așteaptă aprobarea organizatorului.","Not sent. Ask the organiser to check your access.":"Nu s-a trimis. Cere organizatorului să-ți verifice accesul.","Game text to import":"Textul meciurilor de importat"};
   // sentences with names or numbers in them
   const rules=[[/^(\d+) games to go$/,"Încă $1 meciuri"],[/^(\d+) players?, all at 1500 MMR\.$/,"$1 jucători, toți la 1500 MMR."],[/^Filled in (\d+) of 10 players\. Check them, then save\.$/,"Am completat $1 din 10 jucători. Verifică, apoi salvează."],[/^Could not read it: /,"Nu s-a putut citi: "],[/^Your seat runs out in (\d+) min\.$/,"Locul tău expiră în $1 min."],[/ \(wants new lanes, has (.*)\)$/," (vrea lane-uri noi, are $1)"],[/ \(approved\)$/," (aprobat)"],[/ \(waiting\)$/," (în așteptare)"],[/^(\d+) of (\d+) placement games played$/,"$1 din $2 meciuri de plasament jucate"],[/^#(\d+) of (\d+)/,"#$1 din $2"],[/^(\d+) of 10 seated/,"$1 din 10 locuri ocupate"],[/ · needs (.*) and /," · lipsesc $1 și "],[/ · needs /," · lipsește "],[/^(\d+) of 10 accepted\. Teams are drawn when all ten accept\.$/,"$1 din 10 au acceptat. Echipele se fac când acceptă toți zece."],[/^Screenshot sent by (.+), who says (Victory|Defeat)\.$/,"Captură trimisă de $1, care spune $2."],[/^Match ready · (\d+)s$/,"Meci pregătit · $1s"],[/^(\d+) of (\d+) won$/,"$1 din $2 câștigate"],[/^Most played: /,"Cele mai jucate: "],[/^(\d+) placed · (\d+) in placement$/,"$1 plasați · $2 în plasament"],[/ · Placement (\d+) of (\d+)$/," · Plasament $1 din $2"],[/^Placement (\d+) of (\d+)$/,"Plasament $1 din $2"],[/^No one has finished (\d+) placement games yet\.$/,"Nimeni nu a terminat încă cele $1 meciuri de plasament."],[/^(\d+) to (\d+)/,"$1 la $2"],[/^Not your lane · /,"Nu e lane-ul tău · "],[/ · Full$/," · Ocupat"],[/(\d) seats? free$/,(m,n)=>n==="1"?"1 loc liber":n+" locuri libere"],[/^Playing as /,"Joci ca "],[/^(\d+) ranked$/,"$1 clasați"],[/^(\d+) of 10 accepted\..*$/,"$1 din 10 au acceptat. Apoi fiecare echipă adaugă o captură de final."],[/^Waiting for /,"Îl așteptăm pe "],[/^Screenshot sent by (.*)\. Victory or Defeat in it is from the (Blue|Red) side\.$/,(m,n,s)=>"Captură trimisă de "+n+". Victory sau Defeat din ea e din partea echipei "+(s==="Blue"?"albastre":"roșii")+"."],[/^(Blue|Red) screenshot(, sent by (.*))?$/,(m,s,x,n)=>"Captura "+(s==="Blue"?"albastrului":"roșului")+(n?", trimisă de "+n:"")],[/^No (Blue|Red) screenshot\.$/,(m,s)=>"Nicio captură de la "+(s==="Blue"?"albastru":"roșu")+"."],[/^Screenshot chosen: /,"Captură aleasă: "],[/^Game (\d+)$/,"Meciul $1"],[/^(Blue|Red) (\d+)$/,(m,s,n)=>(s==="Blue"?"Albastru ":"Roșu ")+n],[/^(\d+) min ago$/,"acum $1 min"],[/^(\d+) h ago$/,"acum $1 h"],[/^(Won|Lost)( · .*k) gold$/,(m,w,g)=>(w==="Won"?"Victorie":"Înfrângere")+g+" gold"],[/^Question (\d) of (\d)$/,"Întrebarea $1 din $2"],[/^You are in (.*)/,"Ești pe $1"],[/ average$/," în medie"],[/(\d+)% won, /,"$1% victorii, "],[/(\d+) games?\b/,(m,n)=>n+(n==="1"?" meci":" meciuri")],[/ (\d+) of (\d+) won$/," $1 din $2 câștigate"],[/(\d+) won, (\d+) lost/,"$1 câștigate, $2 pierdute"],[/^The last /,"Ultimele "],[/^No champions recorded(?: for (\w+))? yet\.$/,(m,l)=>"Niciun campion înregistrat"+(l?" pentru "+l:"")+" încă."],[/(\d+) games? imported\./,"$1 meciuri importate."],[/^Remove /,"Scoate "],[/ add item$/," adaugă item"],[/^Join (\w+)$/,"Intră pe $1"]];
@@ -302,7 +302,17 @@ const show=()=>{const v=["#ladder","#stats","#apply","#rules"].includes(location
 addEventListener("hashchange",show);show();
 const roles=["Baron","Jungle","Mid","Dragon","Support"],$=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll("[data-lane]")];
-let owner=false,approved={},apps=[],db,me,myName="",loaded=false,editing=false,players=[],game={teams:null,record:{}},ready=false,filled=false;
+let owner=false,approved={},apps=[],db,me,myName="",loaded=false,editing=false,players=[],game={teams:null,record:{}},second={teams:null},live={teams:null},picked="",ready=false,filled=false;
+const running=()=>[["game/current",game],["game/second",second]].filter(([p,x])=>x.teams).map(([p,x])=>({path:p,teams:x.teams,draw:x.draw,mmr:x.mmr}));
+const playing=id=>running().some(g=>g.teams.some(t=>t.list.some(x=>x.id===id)));
+// your own game if you are in one, otherwise the tab you tapped
+function pick(){const all=running();return all.find(g=>g.teams.some(t=>t.list.some(x=>x.id===me)))||all.find(g=>g.path===picked)||all[0]||{teams:null}}
+function tabsFor(){
+  let box=$("which");if(!box){box=el("div","");box.id="which";box.style.cssText="display:flex;gap:.5rem;margin:1rem 0";$("check").before(box)}
+  const all=running(),mineOn=playing(me);box.hidden=all.length<2||mineOn;
+  box.replaceChildren(...all.map(g=>{const b=el("button",g.path==="game/current"?"Game A":"Game B");b.type="button";b.setAttribute("aria-pressed",g.path===live.path);
+    if(g.path!==live.path)b.style.cssText="background:var(--card);color:var(--ink)";b.onclick=()=>{picked=g.path;draft={};mvp="";render()};return b}));
+}
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 const say=t=>$("msg").textContent=t;
 const rec=id=>game.record[id]||{w:0,l:0},score=id=>rec(id).w-rec(id).l,rating=id=>rec(id).mmr??Math.round(1500+20*score(id)),rank=m=>["Legend","Champion","Elite","Veteran","Contender","Brawler","Rookie"][[1700,1590,1560,1530,1500,1470,0].findIndex(n=>m>=n)];
@@ -313,20 +323,20 @@ window.importGames=importGames;
 // the lanes the organiser approved; null means no limit yet
 const myLanes=()=>(!owner&&approved[me]?.lanes)||null;
 function render(){
-  checks();
+  live=pick();tabsFor();checks();
   setTimeout(autoRead);
   $("imp").hidden=!owner;
   $("seats").hidden=!owner;
   $("undo").hidden=!owner||!game.games?.[0]?.teams[0].list[0].delta;
-  $("draw").hidden=!owner;$("orgres").hidden=!owner||!game.teams;$("vs").hidden=!game.teams;
+  $("draw").hidden=!owner;$("orgres").hidden=!owner||!live.teams;$("vs").hidden=!live.teams;
   $("wait").hidden=!loaded||!!approved[me];
   myName=(approved[me]||{}).name||"";$("who").hidden=!myName;$("who").textContent="Playing as "+myName;
   const all=[...(game.games||[])];
-  if(game.teams)all.unshift({no:all.length?all[0].no+1:1,teams:game.teams,mmr:game.mmr});
+  const next=all.length?all[0].no+1:1;all.unshift(...running().map((g,i)=>({no:next+i,teams:g.teams,mmr:g.mmr})).reverse());
   $("games").replaceChildren(...(all.length?all.slice(0,30).map(row):[el("p","No games yet.")]));
   const seated=roles.flatMap(inLane),mine=players.find(p=>p.id===me);
   const need=roles.filter(r=>inLane(r).length<2);$("count").textContent=seated.length+" of 10 seated"+(need.length?" · needs "+need.join(", ").replace(/, (?=[^,]*$)/," and "):"");
-  $("draw").disabled=!ready||seated.length<10;
+  $("draw").disabled=!ready||seated.length<10||running().length>1;
   buttons.forEach(b=>{
     const r=b.dataset.lane,n=inLane(r).length,here=mine&&mine.lane===r,allowed=myLanes(),no=!here&&!!myName&&!!allowed&&!allowed.includes(r);
     $("c"+r).textContent=(no?"Not your lane · ":"")+(n===2?"Full":(2-n)+(n?" seat free":" seats free"));
@@ -337,22 +347,23 @@ function render(){
     b.onclick=()=>write(()=>db.doc("players/"+p.id).delete(),"Removed.");
     li.append(el("span",p.lane+": "+p.name),...(owner?[b]:[]));return li}));
   matchups();
-  $("out").replaceChildren(...(game.teams||[]).map((t,i)=>{
+  $("out").replaceChildren(...(live.teams||[]).map((t,i)=>{
     const box=el("div","");box.className="team";
     box.append(el("strong",i?"Red team":"Blue team"),...t.list.map((x,j)=>{return entry(x,roles[j])}));
     const b=el("button",(i?"Red":"Blue")+" won");
     b.onclick=()=>{
       b.disabled=true;
-      const avg=game.teams.map(t=>t.list.reduce((a,x)=>a+rating(x.id),0)/5),record={...game.record};
-      game.teams.forEach((team,k)=>team.list.forEach((x,j)=>{const r=record[x.id]||{w:0,l:0},by={...r.by},a=by[roles[j]]||[],v=draft[x.id]||{},add=[+(k===i),1,+v.K||0,+v.D||0,+v.A||0,+(mvp===x.id)],sum=add.map((n,q)=>n+(a[q]||0));by[roles[j]]=sum;const c={...r.c},champ=(v.C||"").trim().toLowerCase().replace(/(^|\s)\S/g,t=>t.toUpperCase());if(champ){const lanes={...c[champ]},old=lanes[roles[j]]||[];lanes[roles[j]]=add.slice(0,5).map((n,q)=>n+(old[q]||0));c[champ]=lanes}record[x.id]={name:x.name,last:[[champ,+(k===i),add[2],add[3],add[4]],...(r.last||[])].slice(0,10),w:r.w+(k===i),l:r.l+(k!==i),by,c,mmr:rating(x.id)+Math.round(40*((k===i)-1/(1+10**((avg[1-k]-avg[k])/400))))}}));
-      const past=game.games||[],g={no:past.length?past[0].no+1:1,win:i,at:Date.now(),teams:game.teams,mmr:game.mmr,draw:game.draw||null,shotBy:game.teams.map(t=>sentBy(t)||null)};
-      g.teams=game.teams.map(t=>({list:t.list.map(x=>{const v=draft[x.id]||{};return{id:x.id,name:x.name,c:record[x.id].last[0][0],k:+v.K||0,d:+v.D||0,a:+v.A||0,gold:+v.Gold||0,items:[...(v.I||[])],mvp:mvp===x.id,delta:record[x.id].mmr-rating(x.id),after:record[x.id].mmr}})}));
-      write(()=>db.doc("game/current").set({teams:null,record,games:[g,...past].slice(0,200)}).then(()=>Promise.all(g.teams.flatMap(t=>t.list).map(x=>db.doc("players/"+x.id).delete()))).then(()=>{skipChecks=false}),"Result saved.")};
-    b.disabled=!!game.draw&&!!window.shots&&!skipChecks&&!allChecked();
+      const avg=live.teams.map(t=>t.list.reduce((a,x)=>a+rating(x.id),0)/5),record={...game.record};
+      live.teams.forEach((team,k)=>team.list.forEach((x,j)=>{const r=record[x.id]||{w:0,l:0},by={...r.by},a=by[roles[j]]||[],v=draft[x.id]||{},add=[+(k===i),1,+v.K||0,+v.D||0,+v.A||0,+(mvp===x.id)],sum=add.map((n,q)=>n+(a[q]||0));by[roles[j]]=sum;const c={...r.c},champ=(v.C||"").trim().toLowerCase().replace(/(^|\s)\S/g,t=>t.toUpperCase());if(champ){const lanes={...c[champ]},old=lanes[roles[j]]||[];lanes[roles[j]]=add.slice(0,5).map((n,q)=>n+(old[q]||0));c[champ]=lanes}record[x.id]={name:x.name,last:[[champ,+(k===i),add[2],add[3],add[4]],...(r.last||[])].slice(0,10),w:r.w+(k===i),l:r.l+(k!==i),by,c,mmr:rating(x.id)+Math.round(40*((k===i)-1/(1+10**((avg[1-k]-avg[k])/400))))}}));
+      const past=game.games||[],g={no:past.length?past[0].no+1:1,win:i,at:Date.now(),teams:live.teams,mmr:live.mmr,draw:live.draw||null,shotBy:live.teams.map(t=>sentBy(t)||null)};
+      g.teams=live.teams.map(t=>({list:t.list.map(x=>{const v=draft[x.id]||{};return{id:x.id,name:x.name,c:record[x.id].last[0][0],k:+v.K||0,d:+v.D||0,a:+v.A||0,gold:+v.Gold||0,items:[...(v.I||[])],mvp:mvp===x.id,delta:record[x.id].mmr-rating(x.id),after:record[x.id].mmr}})}));
+      const main={...game,record,games:[g,...past].slice(0,200)},path=live.path;if(path==="game/current")main.teams=null;
+      write(()=>db.doc("game/current").set(main).then(()=>path==="game/second"&&db.doc(path).set({teams:null})).then(()=>{skipChecks=false}),"Result saved.")};
+    b.disabled=!!live.draw&&!!window.shots&&!skipChecks&&!allChecked();
     box.append(b);return box}));
   // take a player straight to their team the moment it is drawn
-  if(game.draw&&shown!==game.draw&&game.teams?.some(t=>t.list.some(x=>x.id===me))){shown=game.draw;location.hash="#play";setTimeout(()=>$("vs").scrollIntoView({behavior:"smooth"}),100)}
-  if(owner&&game.teams&&game.draw&&window.shots&&!allChecked()){
+  if(live.draw&&shown!==live.draw&&live.teams?.some(t=>t.list.some(x=>x.id===me))){shown=live.draw;location.hash="#play";setTimeout(()=>$("vs").scrollIntoView({behavior:"smooth"}),100)}
+  if(owner&&live.teams&&live.draw&&window.shots&&!allChecked()){
     const label=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=skipChecks;c.onchange=()=>{skipChecks=c.checked;render()};
     label.style.cssText="grid-column:1/-1;flex-basis:100%";label.append(c," Skip the checks and record the result anyway");$("out").append(label)}
   const ids=Object.keys(game.record).sort((a,b)=>rating(b)-rating(a));
@@ -397,10 +408,10 @@ function notPlayed(){
 }
 let shown="",answer="",draft={},mvp="",accepts={},skipChecks=false;
 const sides=["Blue","Red"];
-const accepted=x=>!!game.draw&&accepts[x.id]?.draw===game.draw;
+const accepted=x=>!!live.draw&&accepts[x.id]?.draw===live.draw;
 const sideShot=t=>t.list.some(x=>accepted(x)&&accepts[x.id].shot);
 const sentBy=t=>(t.list.find(x=>accepted(x)&&accepts[x.id].shot)||{}).name;
-const allChecked=()=>game.teams.every(t=>t.list.every(accepted)&&sideShot(t));
+const allChecked=()=>live.teams.every(t=>t.list.every(accepted)&&sideShot(t));
 const said=t=>(t.list.find(x=>accepted(x)&&accepts[x.id].shot&&typeof accepts[x.id].won==="boolean")||{}).id?accepts[t.list.find(x=>accepted(x)&&accepts[x.id].shot).id].won:undefined;
 const drawFile=(draw,k)=>"draw-"+draw+"-"+k+".jpg";
 const exists=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=src});
@@ -436,7 +447,7 @@ const SEAT=15*60000;
 let purged=0;
 function seatTimer(){
   const box=$("stay"),now=Date.now()+offset,left=p=>(p.seen||p.at)+SEAT-now;
-  const mine=!game.teams&&!until&&players.find(p=>p.id===me);
+  const mine=!until&&players.find(p=>p.id===me);
   box.hidden=!mine;
   if(mine){
     const t="Your seat runs out in "+Math.max(1,Math.ceil(left(mine)/60000))+" min.",text=box.firstElementChild;
@@ -445,11 +456,11 @@ function seatTimer(){
     box.lastElementChild.onclick=()=>write(()=>db.doc("players/"+me).set({name:mine.name,lane:mine.lane,at:mine.at,seen:Date.now()+offset}),"Your seat is yours for 15 more minutes.");
   }
   // whoever has the page open asks the server to free seats that have run out
-  if(!game.teams&&!until&&players.some(p=>left(p)<0)&&Date.now()-purged>20000){purged=Date.now();window.server&&window.server.purge&&window.server.purge().catch(()=>{})}
+  if(!until&&players.some(p=>left(p)<0)&&Date.now()-purged>20000){purged=Date.now();window.server&&window.server.purge&&window.server.purge().catch(()=>{})}
 }
 setInterval(()=>{
   seatTimer();
-  const open=until&&!game.teams&&roles.flatMap(inLane).length===10,left=open?Math.max(0,secondsLeft()):0,mine=players.find(p=>p.id===me);
+  const open=until&&running().length<2&&roles.flatMap(inLane).length===10,left=open?Math.max(0,secondsLeft()):0,mine=players.find(p=>p.id===me);
   popup(open,left,mine);
   const h=$("ready");if(h)h.textContent="Match ready"+(open?" · "+left+"s":"");
   document.title=open&&left&&mine&&!mine.ok?"("+left+"s) Accept!":title;
@@ -458,6 +469,7 @@ setInterval(()=>{
 function readyCheck(){
   const seated=roles.flatMap(inLane),mine=seated.find(p=>p.id===me),count=seated.filter(p=>p.ok).length;
   if(seated.length<10)return[];
+  if(running().length>1)return[el("h2","Both games are being played"),el("p","The queue is full. The next game starts when one of them finishes.")];
   const h=el("h2","Match ready"+(until?" · "+Math.max(0,secondsLeft())+"s":""));h.id="ready";
   const nodes=[h,el("p",count+" of 10 accepted. Teams are drawn when all ten accept.")];
   if(until&&secondsLeft()<=0)nodes.push(el("p","Time is up."));
@@ -471,17 +483,19 @@ function readyCheck(){
 }
 function checks(){
   const box=$("check");
-  if(!game.teams)return box.replaceChildren(...readyCheck());
-  if(!game.draw||!window.shots)return box.replaceChildren();
-  const all=game.teams.flatMap(t=>t.list),count=all.filter(accepted).length;
+  if(!live.teams)return box.replaceChildren(...readyCheck());
+  // somebody waiting in the queue sees the accept box above the running game
+  const queue=readyCheck();
+  if(!live.draw||!window.shots)return box.replaceChildren(...queue);
+  const all=live.teams.flatMap(t=>t.list),count=all.filter(accepted).length;
   const nodes=[el("h2","Before the result"),el("p",count===10?"After the game, one player from each team adds the end screen.":count+" of 10 accepted. Each team then adds one end of game screenshot.")];
   // your own team first, with the buttons; the other team is a single line
-  [0,1].sort((x,y)=>game.teams[y].list.some(p=>p.id===me)-game.teams[x].list.some(p=>p.id===me)).forEach(k=>{const t=game.teams[k];
-    const side=el("div",""),mine=t.list.find(x=>x.id===me),file=drawFile(game.draw,k),done=sideShot(t),waiting=t.list.filter(x=>!accepted(x)).map(x=>x.name);
+  [0,1].sort((x,y)=>live.teams[y].list.some(p=>p.id===me)-live.teams[x].list.some(p=>p.id===me)).forEach(k=>{const t=live.teams[k];
+    const side=el("div",""),mine=t.list.find(x=>x.id===me),file=drawFile(live.draw,k),done=sideShot(t),waiting=t.list.filter(x=>!accepted(x)).map(x=>x.name);
     side.className="res"+(k?" red":"")+(mine?" mine":"");
     if(mine)side.append(el("strong","Your team"),el("div",done?"Screenshot sent by "+sentBy(t)+(said(t)===undefined?". Victory or Defeat in it is from the "+sides[k]+" side.":said(t)?", who says Victory.":", who says Defeat."):waiting.length?"Waiting for "+waiting.join(", "):"No screenshot yet"));
     else side.append(el("span",sides[k]+" team: "+(done?said(t)===undefined?"screenshot sent":said(t)?"screenshot sent, says Victory":"screenshot sent, says Defeat":waiting.length?"not everyone has accepted":"waiting for screenshot")));
-    if(mine&&!accepted(mine)){const b=el("button","I'm playing");b.type="button";b.onclick=()=>write(()=>db.doc("accepts/"+me).set({draw:game.draw}),"Accepted.");side.append(b)}
+    if(mine&&!accepted(mine)){const b=el("button","I'm playing");b.type="button";b.onclick=()=>write(()=>db.doc("accepts/"+me).set({draw:live.draw}),"Accepted.");side.append(b)}
     if(mine&&accepted(mine)&&!done&&count===10){
       const label=el("label","Add your team's screenshot: "),input=document.createElement("input");input.type="file";input.accept="image/*";input.style.cssText="display:block;box-sizing:border-box;width:100%";
       const result=document.createElement("select");result.style.cssText="display:block;width:100%;margin-top:.6rem;font:inherit;background:var(--card);color:var(--ink);padding:.6rem;margin-bottom:.5rem";
@@ -490,14 +504,14 @@ function checks(){
       input.onchange=async()=>{
         const f=input.files[0];if(!f||!answer)return;const won=answer==="1";say("Uploading…");
         try{await sendShot(f,file)}catch(e){if(!await exists(window.shots.url(file)+"?t="+Date.now()))return say("The screenshot did not upload. Try again.")}
-        write(()=>db.doc("accepts/"+me).set({draw:game.draw,shot:true,won}),"Screenshot added.")};
+        write(()=>db.doc("accepts/"+me).set({draw:live.draw,shot:true,won}),"Screenshot added.")};
       label.append(input);side.append(result,label)}
     if(done){const a=el("a","View screenshot");a.href=window.shots.url(file);a.target="_blank";a.style.color="var(--gold)";side.append(a);
-      if(owner){const b=el("button","Reject");b.type="button";b.style.marginLeft=".5rem";b.onclick=()=>write(async()=>{await window.shots.remove(file);for(const x of t.list)if(accepts[x.id]?.shot)await db.doc("accepts/"+x.id).set({draw:game.draw})},"Screenshot removed.");side.append(b)}}
+      if(owner){const b=el("button","Reject");b.type="button";b.style.marginLeft=".5rem";b.onclick=()=>write(async()=>{await window.shots.remove(file);for(const x of t.list)if(accepts[x.id]?.shot)await db.doc("accepts/"+x.id).set({draw:live.draw})},"Screenshot removed.");side.append(b)}}
     nodes.push(side)});  
-  const [a,b]=game.teams.map(said);
+  const [a,b]=live.teams.map(said);
   if(a!==undefined&&a===b)nodes.push(el("p","The two sides disagree, so the organiser decides."));
-  box.replaceChildren(...nodes);
+  box.replaceChildren(...queue,...nodes);
 }
 async function sendShot(file,name){
   const pic=await createImageBitmap(file),scale=Math.min(1,2400/pic.width),c=document.createElement("canvas");
@@ -506,14 +520,14 @@ async function sendShot(file,name){
   await window.shots.add(name,blob);
 }
 function matchups(){
-  const box=$("vs");if(!game.teams)return box.replaceChildren();
+  const box=$("vs");if(!live.teams)return box.replaceChildren();
   const head=el("div","");head.className="vshead";
-  const side=k=>{const d=el("div","");d.className=k?"r":"b";d.append(el("strong",k?"Red team":"Blue team"),el("span",game.mmr?Math.round(game.mmr[k])+" MMR":""));return d};
+  const side=k=>{const d=el("div","");d.className=k?"r":"b";d.append(el("strong",k?"Red team":"Blue team"),el("span",live.mmr?Math.round(live.mmr[k])+" MMR":""));return d};
   head.append(side(0),el("em","VS"),side(1));
   const name=(x,k)=>{const a=el("a",x.name);a.href="#player="+encodeURIComponent(x.id);a.className="vsname"+(k?" red":"")+(x.id===me?" you":"");return a};
   box.replaceChildren(head,...roles.map((r,j)=>{
     const row=el("div",""),mid=icon(r);row.className="vsrow";mid.setAttribute("aria-label",r);mid.removeAttribute("aria-hidden");mid.setAttribute("title",r);
-    row.append(name(game.teams[0].list[j],0),mid,name(game.teams[1].list[j],1));return row}));
+    row.append(name(live.teams[0].list[j],0),mid,name(live.teams[1].list[j],1));return row}));
 }
 function entry(x,lane,store=draft,pick={get:()=>mvp,set:v=>mvp=v,name:"mvp"}){
   const d=el("div",lane+": "+x.name),row=el("div",""),v=store[x.id]||(store[x.id]={});
@@ -968,6 +982,7 @@ buttons.forEach(b=>b.onclick=()=>{
   const lane=b.dataset.lane,mine=players.find(p=>p.id===me),name=myName;
   if(mine&&mine.lane===lane)return write(()=>db.doc("players/"+me).delete(),"You left your seat.");
   if(!name){if(db&&!loaded)return;location.hash="#apply";$("amsg").textContent="Apply to play. If you already applied, wait for approval.";return}
+  if(playing(me))return say("You are already in a game.");
   write(()=>db.doc("players/"+me).set({name,lane,at:Date.now()+offset}),"You are in "+lane+".");
 });
 $("draw").onclick=()=>{
@@ -980,7 +995,9 @@ $("draw").onclick=()=>{
     if(d<gap){gap=d;teams=t}
   }
   draft={};mvp="";
-  write(()=>db.doc("game/current").set({draw:Date.now(),teams:teams.map(list=>({list})),mmr:teams.map(t=>Math.round(t.reduce((a,x)=>a+rating(x.id),0)/5)),record:game.record,games:game.games||[]}),"Teams drawn.");
+  const slot=!game.teams?"game/current":!second.teams?"game/second":"";if(!slot)return;
+  const drawn={draw:Date.now(),teams:teams.map(list=>({list})),mmr:teams.map(t=>Math.round(t.reduce((a,x)=>a+rating(x.id),0)/5))};
+  write(()=>db.doc(slot).set(slot==="game/current"?{...game,...drawn,record:game.record,games:game.games||[]}:drawn).then(()=>Promise.all(teams.flat().map(x=>db.doc("players/"+x.id).delete()))),"Teams drawn.");
 };
 render();
 (async()=>{
@@ -1000,6 +1017,7 @@ render();
   db.collection("players").onSnapshot(s=>{
     players=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>a.at-b.at);
     render()},fail);
+  db.doc("game/second").onSnapshot(s=>{second=s.exists?{teams:null,...s.data()}:{teams:null};if(second.teams&&!second.mmr)second.teams=null;render()},()=>{});
   db.doc("game/current").onSnapshot(s=>{
     if(s.exists)game={teams:null,record:{},...s.data()};
     if(game.teams&&!game.mmr)game.teams=null;
