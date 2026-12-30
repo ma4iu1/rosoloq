@@ -44,13 +44,20 @@ meter{width:55%;height:.5rem;vertical-align:middle;margin-right:.4rem}
 #mplayers,#mtier{background:none;color:var(--ink);opacity:.5;font-size:2rem;padding:0 .5rem 0 0}#mplayers[aria-pressed=true],#mtier[aria-pressed=true]{opacity:1}
 .tier{display:flex;gap:1rem;margin:1rem 0}.tier>strong{font:700 4rem/1 'Barlow Condensed',sans-serif;width:2.5rem}.tier div{display:flex;flex-wrap:wrap;gap:.5rem}
 .tier button{width:5.5rem;min-height:5.5rem;background:var(--card);color:var(--ink);font-size:1rem;overflow:hidden;overflow-wrap:anywhere;border:2px solid var(--line)}.tier button[aria-pressed=true]{border-color:var(--ink)}
-.lane{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-content:start;align-items:center;text-align:left}.lane>svg{grid-row:span 2;width:40px;height:40px;margin:0!important}.lane b{line-height:1}.lane button{grid-column:1/-1;margin-top:.75rem}.lane.full b,.lane.full>svg{color:#47557d}
+.lane{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-content:start;align-items:center;text-align:left}.lane>.ri{grid-row:span 2;width:40px;height:40px;margin:0!important}.lane b{line-height:1}.lane button{grid-column:1/-1;margin-top:.75rem}.lane.full b,.lane.full>.ri{color:#47557d;filter:grayscale(1) opacity(.35)}
 #ladder li:not(.empty),#stats li:not(.empty),#podium>div{cursor:pointer}
 .tiles{display:flex;flex-wrap:wrap;gap:.75rem}.tiles>div{background:var(--card);border:1px solid var(--line);padding:.6rem .8rem;min-width:7rem}.tiles strong,.tiles small{display:block}
 .g{color:#3fd08f}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.5rem}.pair{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.75rem;margin-top:.75rem;overflow-wrap:anywhere}
 .tiles.last>div{cursor:pointer;text-align:center;border-bottom:4px solid #3fd08f}.tiles.last>div.loss{border-bottom-color:#f4585c}.tiles.last small{font-size:1rem;font-weight:600}
 summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.icons img,.icons i{width:28px;height:34px;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#39425c;display:grid;place-items:center;font-style:normal;font-size:.75rem}
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.9rem .5rem;align-items:center;margin-top:.75rem;overflow-wrap:anywhere}.score .right{flex-direction:row-reverse;text-align:right}.score .side{font-weight:700}.who{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;min-width:0}.who>div{min-width:0}.who>div:not(.bag){flex:1 1 6rem}.who strong,.who small{display:block}.who strong{font-size:1.25rem}.bag{display:flex;flex-wrap:wrap;gap:3px;width:100%}.score .right .bag{justify-content:flex-end}@media(min-width:1000px){.who{flex-wrap:nowrap}.bag{width:auto;flex:none;flex-wrap:nowrap}}.head{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}.team-name b{display:block;font-size:clamp(1.4rem,5vw,3rem);line-height:1;text-transform:uppercase;opacity:.5}.team-name.won b{opacity:1}.head .kills{display:flex;gap:.4em;font-size:clamp(2.4rem,9vw,5.5rem);font-weight:800;line-height:1;white-space:nowrap}.kills span{opacity:.45}.kills span.won{opacity:1}@media(max-width:600px){.bag{gap:1px}.bag img{width:25px;height:25px}}.pic{width:clamp(36px,10vw,72px);aspect-ratio:1;flex:none;object-fit:cover;background:#39425c;display:grid;place-items:center;font-style:normal}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.9rem .5rem;align-items:center;margin-top:.75rem;overflow-wrap:anywhere}.score .right{flex-direction:row-reverse;text-align:right}.score .side{font-weight:700}.who{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;min-width:0}.who>div{min-width:0}.who>div:not(.bag){flex:1 1 6rem}.who strong,.who small{display:block}.who strong{font-size:1.25rem}.bag{display:flex;flex-wrap:wrap;gap:3px;width:100%}.score .right .bag{justify-content:flex-end}@media(min-width:1000px){.who{flex-wrap:nowrap}.bag{width:auto;flex:none;flex-wrap:nowrap}}.sbhead{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}.team-name b{display:block;font-size:clamp(1.4rem,5vw,3rem);line-height:1;text-transform:uppercase;opacity:.5}.team-name.won b{opacity:1}.sbhead .kills{display:flex;gap:.4em;font-size:clamp(2.4rem,9vw,5.5rem);font-weight:800;line-height:1;white-space:nowrap}.kills span{opacity:.45}.kills span.won{opacity:1}@media(max-width:600px){.bag{gap:1px}.bag img{width:25px;height:25px}}.pic{width:clamp(36px,10vw,72px);aspect-ratio:1;flex:none;object-fit:cover;background:#39425c;display:grid;place-items:center;font-style:normal}
+.tierwrap{display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}.detail{order:-1;background:var(--card);padding:1rem;overflow-wrap:anywhere}.detail .art{display:block;width:100%;max-height:16rem;object-fit:cover;object-position:top}.detail h2{margin:.5rem 0;text-transform:uppercase}.nums{display:flex;gap:1.5rem;margin-bottom:.5rem}.nums strong{display:block;font:700 2.2rem/1 "Barlow Condensed",sans-serif}
+.tier button.icon{width:4.5rem;height:4.5rem;min-height:0;padding:0}.tier button.icon img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:900px){.tierwrap{grid-template-columns:minmax(0,3fr) minmax(16rem,2fr);align-items:start}.detail{order:0;position:sticky;top:1rem}}
+.hero.art{background-size:cover;background-position:center 20%;min-height:22rem;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 1rem;margin:.5rem 0;text-shadow:0 1px 6px #000}.hero.art h1,.hero.art h2,.hero.art p{margin:.2rem 0}
+.av{width:44px;height:52px;flex:none;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#39425c;display:grid;place-items:center;font-style:normal}.whoname{display:flex;align-items:center;gap:.6rem;min-width:0}.whoname strong{min-width:0;overflow-wrap:anywhere;font-size:1.15rem}#podium i img{width:100%;height:100%;object-fit:cover}#podium i{overflow:hidden}
+.srow,#stats li{grid-template-columns:1.5rem minmax(0,1fr) 7rem 3rem 3.2rem 2.5rem 3.2rem!important;align-items:center}.champs3{display:flex;gap:3px}.champs3 img{width:32px;height:32px;object-fit:cover}
+@media(max-width:700px){.champs3{display:none!important}.srow,#stats li{grid-template-columns:1.2rem minmax(0,1fr) 2.4rem 2.8rem 2rem 2.8rem!important;gap:.35rem!important}.av{width:30px;height:36px}.hero.art{min-height:18rem}}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -88,13 +95,13 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
 </div>
 <div id="page-stats" hidden>
 <div class="row"><button type="button" id="mplayers" aria-pressed="true">Players</button><button type="button" id="mtier" aria-pressed="false">Tier list</button></div>
-<div id="tiers" hidden></div>
 <datalist id="champs"></datalist><datalist id="items"></datalist>
-<h1 id="top"></h1>
-<p id="topline"></p>
+<div id="hero" class="hero"><h1 id="top"></h1>
+<p id="topline"></p><p id="most"></p></div>
 <div id="tabs" class="row" role="group" aria-label="Lane"></div>
+<div id="tiers" hidden></div>
 <div class="row"><select id="lane" hidden aria-label="Lane" style="font:inherit;background:var(--card);color:var(--ink);padding:.6rem"><option value="">All lanes</option><option>Baron</option><option>Jungle</option><option>Mid</option><option>Dragon</option><option>Support</option></select><input id="sfind" type="search" placeholder="Find a player" aria-label="Find a player"></div>
-<div class="head srow"><span>#</span><span>Player</span><span>KDA</span><span>Won</span><span>MVP</span><span>Games</span></div>
+<div class="head srow"><span>#</span><span>Player</span><span class="champs3">Most played</span><span>KDA</span><span>Won</span><span>MVP</span><span>Games</span></div>
 <ul id="stats"></ul>
 </div>
 <div id="page-apply" hidden>
@@ -141,10 +148,10 @@ summary.game{align-items:center;padding:.4rem 0}.icons{display:flex;gap:3px}.ico
   "Show up if you take a seat, play your lane and keep it friendly.":"Dacă ocupi un loc, apari la meci, joacă-ți lane-ul și păstrează atmosfera prietenoasă.",
   "Inhouse pe budget is a fan project using assets owned by Riot Games under the “Legal Jibber Jabber” policy. Riot Games does not endorse or sponsor it.":"Inhouse pe budget este un proiect de fani care folosește materiale deținute de Riot Games, conform politicii „Legal Jibber Jabber”. Riot Games nu îl susține și nu îl sponsorizează."};
   document.querySelectorAll("main p").forEach(p=>{const h=long[p.textContent.trim()];if(h)p.innerHTML=h});
-  const words={"Time is up.":"Timpul a expirat.","Match ready":"Meci pregătit","Accept":"Accept","Decline":"Refuz","Do you accept this game?":"Accepți meciul?","You accepted. Waiting for the others.":"Ai acceptat. Îi așteptăm pe ceilalți.","Did your team win?":"A câștigat echipa ta?","The two sides disagree, so the organiser decides.":"Cele două echipe nu sunt de acord, decide organizatorul.","Save details":"Salvează detaliile","Add champions, KDA and MVP":"Adaugă campioni, KDA și MVP","Undo last game":"Anulează ultimul meci","Game removed.":"Meci șters.","Play":"Joacă","Ladder":"Clasament","Stats":"Statistici","Apply":"Înscriere","Rules":"Reguli","Pick your role":"Alege-ți rolul","Ten players, two per lane, two even teams.":"Zece jucători, câte doi pe lane, două echipe egale.","Join":"Intră","Leave":"Ieși","Full":"Ocupat","Connecting…":"Se conectează…","Draw teams":"Trage echipele","Games":"Meciuri","Import games":"Importă meciuri","Import":"Importă","Find a player":"Caută un jucător","Everyone starts at 1500 MMR. Beating a stronger team earns more.":"Toți pornesc cu 1500 MMR. O victorie contra unei echipe mai puternice aduce mai mult.","Player":"Jucător","Record":"Scor","Win rate":"Victorii","Players":"Jucători","Tier list":"Tier list","All lanes":"Toate lane-urile","All":"Toate","Won":"Victorie","Lost":"Înfrângere","Back":"Înapoi","Continue":"Continuă","Send":"Trimite","Applications":"Înscrieri","Approve or revoke here.":"Aprobă sau revocă aici.","Joining":"Înscriere","The game":"Meciul","Accepting a match":"Acceptarea meciului","Screenshots":"Capturi de ecran","Ranks":"Rank-uri","Fair play":"Fair play",
+  const words={"Most played":"Cele mai jucate","Best players":"Cei mai buni jucători","won":"victorii","game":"meci","games":"meciuri","Time is up.":"Timpul a expirat.","Match ready":"Meci pregătit","Accept":"Accept","Decline":"Refuz","Do you accept this game?":"Accepți meciul?","You accepted. Waiting for the others.":"Ai acceptat. Îi așteptăm pe ceilalți.","Did your team win?":"A câștigat echipa ta?","The two sides disagree, so the organiser decides.":"Cele două echipe nu sunt de acord, decide organizatorul.","Save details":"Salvează detaliile","Add champions, KDA and MVP":"Adaugă campioni, KDA și MVP","Undo last game":"Anulează ultimul meci","Game removed.":"Meci șters.","Play":"Joacă","Ladder":"Clasament","Stats":"Statistici","Apply":"Înscriere","Rules":"Reguli","Pick your role":"Alege-ți rolul","Ten players, two per lane, two even teams.":"Zece jucători, câte doi pe lane, două echipe egale.","Join":"Intră","Leave":"Ieși","Full":"Ocupat","Connecting…":"Se conectează…","Draw teams":"Trage echipele","Games":"Meciuri","Import games":"Importă meciuri","Import":"Importă","Find a player":"Caută un jucător","Everyone starts at 1500 MMR. Beating a stronger team earns more.":"Toți pornesc cu 1500 MMR. O victorie contra unei echipe mai puternice aduce mai mult.","Player":"Jucător","Record":"Scor","Win rate":"Victorii","Players":"Jucători","Tier list":"Tier list","All lanes":"Toate lane-urile","All":"Toate","Won":"Victorie","Lost":"Înfrângere","Back":"Înapoi","Continue":"Continuă","Send":"Trimite","Applications":"Înscrieri","Approve or revoke here.":"Aprobă sau revocă aici.","Joining":"Înscriere","The game":"Meciul","Accepting a match":"Acceptarea meciului","Screenshots":"Capturi de ecran","Ranks":"Rank-uri","Fair play":"Fair play",
   "Sign out":"Deconectare","Sign in with Discord":"Conectează-te cu Discord","Not saved. You may not have permission, so ask the organiser.":"Nu s-a salvat. Poate nu ai permisiune, întreabă organizatorul.","No games yet.":"Niciun meci încă.","Remove":"Scoate","Removed.":"Scos.","Red team":"Echipa roșie","Blue team":"Echipa albastră","Red":"Roșu","Blue":"Albastru","Red won":"A câștigat Roșu","Blue won":"A câștigat Albastru","Result saved.":"Rezultat salvat.","Skip the checks and record the result anyway":"Sari peste verificări și trece rezultatul oricum","Record a winner to start the ladder.":"Trece un câștigător ca să pornească clasamentul.","Before the result":"Înainte de rezultat","Everyone accepted":"Toți au acceptat","No screenshot yet":"Nicio captură încă","No screenshot yet.":"Nicio captură încă.","I'm playing":"Joc","Accepted.":"Acceptat.","Add your team's screenshot:":"Adaugă captura echipei tale:","Uploading…":"Se încarcă…","The screenshot did not upload. Try again.":"Captura nu s-a încărcat. Încearcă din nou.","Screenshot added.":"Captură adăugată.","View screenshot":"Vezi captura","Reject":"Respinge","Screenshot removed.":"Captură ștearsă.","Add item":"Adaugă item","Played by":"Jucat de","Name added.":"Nume adăugat.","Revoke":"Revocă","Approve":"Aprobă","That Riot ID is already approved.":"Acest Riot ID e deja aprobat.","Approval removed.":"Aprobare retrasă.","Approved.":"Aprobat.","← Back to ladder":"← Înapoi la clasament","No games recorded for this player yet.":"Acest jucător nu are meciuri încă.","Top champions":"Campioni preferați","None recorded yet.":"Nimic înregistrat încă.","Last 10":"Ultimele 10","No champion":"Fără campion","MMR over recent games":"MMR în ultimele meciuri","Nothing yet.":"Nimic încă.","Best with":"Cel mai bine cu","Worst with":"Cel mai rău cu","won and lost together":"victorii și înfrângeri împreună","won and lost against them":"victorii și înfrângeri contra lor","Nemesis":"Nemesis","Remove screenshot":"Șterge captura","Could not remove it.":"Nu s-a putut șterge.","End of game screenshot":"Captura de final","Add the end of game screenshot:":"Adaugă captura de final:","Not uploaded. Someone may have added one already, so refresh.":"Nu s-a încărcat. Poate a adăugat altcineva una, dă refresh.","● Live":"● În desfășurare","Now":"Acum","Just now":"Chiar acum","Red side":"Partea roșie","Blue side":"Partea albastră","Still loading, try again.":"Încă se încarcă, încearcă din nou.","Could not import. Paste the whole text, and check you are the organiser.":"Nu s-a putut importa. Lipește tot textul și verifică dacă ești organizator.","No games recorded":"Niciun meci înregistrat","You left your seat.":"Ai renunțat la loc.","Apply to play. If you already applied, wait for approval.":"Înscrie-te ca să joci. Dacă te-ai înscris deja, așteaptă aprobarea.","Teams drawn.":"Echipele au fost trase.","Sign in to register.":"Conectează-te ca să te înscrii.","Could not load. Refresh the page.":"Nu s-a putut încărca. Dă refresh.","What is your Riot ID?":"Care e Riot ID-ul tău?","Name#TAG, exactly as it shows in game.":"Nume#TAG, exact cum apare în joc.","What is your rank?":"Ce rank ai?","Pick your current Wild Rift rank.":"Alege rank-ul tău actual din Wild Rift.","What is your main lane?":"Care e lane-ul tău principal?","Pick one.":"Alege unul.","What is your second lane?":"Care e al doilea lane?","What is your third lane?":"Care e al treilea lane?","You can only join your three lanes.":"Poți juca doar pe cele trei lane-uri ale tale.","Not your lane":"Nu e lane-ul tău","Seated players (organiser only)":"Jucători înscriși (doar organizatorul)","Approve new lanes":"Aprobă noile lane-uri","Lanes approved.":"Lane-uri aprobate.","Saved.":"Salvat.","It has to be different from your main lane.":"Trebuie să fie diferit de cel principal.","Pick or type an answer first.":"Alege sau scrie un răspuns mai întâi.","Add your # and tag, like Name#TAG.":"Adaugă # și tag-ul, ca Nume#TAG.","Sign in to apply.":"Conectează-te ca să te înscrii.","Application sent. Wait for the organiser to approve you.":"Înscriere trimisă. Așteaptă aprobarea organizatorului.","Not sent. Ask the organiser to check your access.":"Nu s-a trimis. Cere organizatorului să-ți verifice accesul.","Game text to import":"Textul meciurilor de importat"};
   // sentences with names or numbers in them
-  const rules=[[/^#(\d+) of (\d+)/,"#$1 din $2"],[/^(\d+) of 10 seated/,"$1 din 10 locuri ocupate"],[/ · needs (.*) and /," · lipsesc $1 și "],[/ · needs /," · lipsește "],[/^(\d+) of 10 accepted\. Teams are drawn when all ten accept\.$/,"$1 din 10 au acceptat. Echipele se fac când acceptă toți zece."],[/^Screenshot sent by (.+), who says (Victory|Defeat)\.$/,"Captură trimisă de $1, care spune $2."],[/^Match ready · (\d+)s$/,"Meci pregătit · $1s"],[/^Not your lane · /,"Nu e lane-ul tău · "],[/ · Full$/," · Ocupat"],[/(\d) seats? free$/,(m,n)=>n==="1"?"1 loc liber":n+" locuri libere"],[/^Playing as /,"Joci ca "],[/^(\d+) ranked$/,"$1 clasați"],[/^(\d+) of 10 accepted\..*$/,"$1 din 10 au acceptat. Apoi fiecare echipă adaugă o captură de final."],[/^Waiting for /,"Îl așteptăm pe "],[/^Screenshot sent by (.*)\. Victory or Defeat in it is from the (Blue|Red) side\.$/,(m,n,s)=>"Captură trimisă de "+n+". Victory sau Defeat din ea e din partea echipei "+(s==="Blue"?"albastre":"roșii")+"."],[/^(Blue|Red) screenshot(, sent by (.*))?$/,(m,s,x,n)=>"Captura "+(s==="Blue"?"albastrului":"roșului")+(n?", trimisă de "+n:"")],[/^No (Blue|Red) screenshot\.$/,(m,s)=>"Nicio captură de la "+(s==="Blue"?"albastru":"roșu")+"."],[/^Screenshot chosen: /,"Captură aleasă: "],[/^Game (\d+)$/,"Meciul $1"],[/^(Blue|Red) (\d+)$/,(m,s,n)=>(s==="Blue"?"Albastru ":"Roșu ")+n],[/^(\d+) min ago$/,"acum $1 min"],[/^(\d+) h ago$/,"acum $1 h"],[/^(Won|Lost)( · .*k) gold$/,(m,w,g)=>(w==="Won"?"Victorie":"Înfrângere")+g+" gold"],[/^Question (\d) of (\d)$/,"Întrebarea $1 din $2"],[/^You are in (.*)/,"Ești pe $1"],[/ average$/," în medie"],[/(\d+)% won, /,"$1% victorii, "],[/(\d+) games?\b/,(m,n)=>n+(n==="1"?" meci":" meciuri")],[/ (\d+) of (\d+) won$/," $1 din $2 câștigate"],[/(\d+) won, (\d+) lost/,"$1 câștigate, $2 pierdute"],[/^The last /,"Ultimele "],[/^No champions recorded(?: for (\w+))? yet\.$/,(m,l)=>"Niciun campion înregistrat"+(l?" pentru "+l:"")+" încă."],[/(\d+) games? imported\./,"$1 meciuri importate."],[/^Remove /,"Scoate "],[/ add item$/," adaugă item"],[/^Join (\w+)$/,"Intră pe $1"]];
+  const rules=[[/^#(\d+) of (\d+)/,"#$1 din $2"],[/^(\d+) of 10 seated/,"$1 din 10 locuri ocupate"],[/ · needs (.*) and /," · lipsesc $1 și "],[/ · needs /," · lipsește "],[/^(\d+) of 10 accepted\. Teams are drawn when all ten accept\.$/,"$1 din 10 au acceptat. Echipele se fac când acceptă toți zece."],[/^Screenshot sent by (.+), who says (Victory|Defeat)\.$/,"Captură trimisă de $1, care spune $2."],[/^Match ready · (\d+)s$/,"Meci pregătit · $1s"],[/^(\d+) of (\d+) won$/,"$1 din $2 câștigate"],[/^Most played: /,"Cele mai jucate: "],[/^Not your lane · /,"Nu e lane-ul tău · "],[/ · Full$/," · Ocupat"],[/(\d) seats? free$/,(m,n)=>n==="1"?"1 loc liber":n+" locuri libere"],[/^Playing as /,"Joci ca "],[/^(\d+) ranked$/,"$1 clasați"],[/^(\d+) of 10 accepted\..*$/,"$1 din 10 au acceptat. Apoi fiecare echipă adaugă o captură de final."],[/^Waiting for /,"Îl așteptăm pe "],[/^Screenshot sent by (.*)\. Victory or Defeat in it is from the (Blue|Red) side\.$/,(m,n,s)=>"Captură trimisă de "+n+". Victory sau Defeat din ea e din partea echipei "+(s==="Blue"?"albastre":"roșii")+"."],[/^(Blue|Red) screenshot(, sent by (.*))?$/,(m,s,x,n)=>"Captura "+(s==="Blue"?"albastrului":"roșului")+(n?", trimisă de "+n:"")],[/^No (Blue|Red) screenshot\.$/,(m,s)=>"Nicio captură de la "+(s==="Blue"?"albastru":"roșu")+"."],[/^Screenshot chosen: /,"Captură aleasă: "],[/^Game (\d+)$/,"Meciul $1"],[/^(Blue|Red) (\d+)$/,(m,s,n)=>(s==="Blue"?"Albastru ":"Roșu ")+n],[/^(\d+) min ago$/,"acum $1 min"],[/^(\d+) h ago$/,"acum $1 h"],[/^(Won|Lost)( · .*k) gold$/,(m,w,g)=>(w==="Won"?"Victorie":"Înfrângere")+g+" gold"],[/^Question (\d) of (\d)$/,"Întrebarea $1 din $2"],[/^You are in (.*)/,"Ești pe $1"],[/ average$/," în medie"],[/(\d+)% won, /,"$1% victorii, "],[/(\d+) games?\b/,(m,n)=>n+(n==="1"?" meci":" meciuri")],[/ (\d+) of (\d+) won$/," $1 din $2 câștigate"],[/(\d+) won, (\d+) lost/,"$1 câștigate, $2 pierdute"],[/^The last /,"Ultimele "],[/^No champions recorded(?: for (\w+))? yet\.$/,(m,l)=>"Niciun campion înregistrat"+(l?" pentru "+l:"")+" încă."],[/(\d+) games? imported\./,"$1 meciuri importate."],[/^Remove /,"Scoate "],[/ add item$/," adaugă item"],[/^Join (\w+)$/,"Intră pe $1"]];
   const tr=s=>{const k=s.trim();if(!k)return s;let v=words[k];if(v===undefined){v=k;for(const [re,to] of rules)v=v.replace(re,to)}return v===k?s:s.replace(k,()=>v)};
   const attrs=["placeholder","aria-label","title"];
   const walk=n=>{
@@ -254,8 +261,8 @@ function render(){
   const ids=Object.keys(game.record).sort((a,b)=>rating(b)-rating(a));
   stats();profile();
   $("placed").textContent=ids.length+" ranked";
-  $("podium").replaceChildren(...[1,0,2].filter(n=>ids[n]).map(n=>{const r=rec(ids[n]),d=el("div","");d.className="p"+(n+1);d.append(el("i",[...r.name][0].toUpperCase()),el("small",n+1),el("b",r.name),el("small",(rating(ids[n]))+" MMR"));return d}));
-  $("ladder").replaceChildren(...(ids.length?ids.map((id,n)=>{const r=rec(id),li=el("li",""),pct=Math.round(100*r.w/(r.w+r.l||1)),rate=el("span",""),m=document.createElement("meter");m.max=100;m.value=pct;rate.append(m,pct+"%");li.dataset.name=r.name.toLowerCase();li.append(el("span",n+1),el("strong",r.name+" · "+rank(rating(id))),el("span",rating(id)),el("span",r.w+"–"+r.l),rate);return li}):[Object.assign(el("li","Record a winner to start the ladder."),{className:"empty"})]));
+  $("podium").replaceChildren(...[1,0,2].filter(n=>ids[n]).map(n=>{const r=rec(ids[n]),d=el("div","");d.className="p"+(n+1);const pic=el("i",""),src=window.champSrc&&window.champSrc(face(r));if(src){const img=document.createElement("img");img.src=src;img.alt="";pic.append(img)}else pic.textContent=[...r.name][0].toUpperCase();d.append(pic,el("small",n+1),el("b",r.name),el("small",(rating(ids[n]))+" MMR"));return d}));
+  $("ladder").replaceChildren(...(ids.length?ids.map((id,n)=>{const r=rec(id),li=el("li",""),pct=Math.round(100*r.w/(r.w+r.l||1)),rate=el("span",""),m=document.createElement("meter");m.max=100;m.value=pct;rate.append(m,pct+"%");li.dataset.name=r.name.toLowerCase();const who=el("span","");who.className="whoname";who.append(avatar(r),el("strong",r.name+" · "+rank(rating(id))));li.append(el("span",n+1),who,el("span",rating(id)),el("span",r.w+"–"+r.l),rate);return li}):[Object.assign(el("li","Record a winner to start the ladder."),{className:"empty"})]));
 }
 let answer="",draft={},mvp="",accepts={},skipChecks=false;
 const sides=["Blue","Red"];
@@ -340,14 +347,26 @@ function tiers(lane){
     if(lane&&l!==lane)return;
     const x=all[name]||(all[name]={name,t:[0,0,0,0,0],p:{}}),p=x.p[r.name]||(x.p[r.name]=[0,0]);
     a.forEach((n,q)=>x.t[q]+=n);p[0]+=a[0];p[1]+=a[1]})));
-  const list=Object.values(all).sort((a,b)=>b.t[0]/b.t[1]-a.t[0]/a.t[1]||b.t[1]-a.t[1]),pct=x=>Math.round(100*x.t[0]/x.t[1]);
-  const nodes=[["S",60,101],["A",50,60],["B",40,50],["C",0,40]].map(([label,lo,hi])=>{const xs=list.filter(x=>pct(x)>=lo&&pct(x)<hi);if(!xs.length)return null;
+  // tier score: win rate with 5 extra half-won games, so a few games can't decide it
+  const strength=x=>100*(x.t[0]+2.5)/(x.t[1]+5),list=Object.values(all).sort((a,b)=>strength(b)-strength(a)||b.t[1]-a.t[1]),pct=x=>Math.round(100*x.t[0]/x.t[1]);
+  const nodes=[["S",60,101],["A",50,60],["B",40,50],["C",0,40]].map(([label,lo,hi])=>{const xs=list.filter(x=>Math.round(strength(x))>=lo&&Math.round(strength(x))<hi);if(!xs.length)return null;
     const row=el("section",""),box=el("div","");row.className="tier";
-    box.append(...xs.map(x=>{const b=el("button",x.name);b.type="button";b.setAttribute("aria-pressed",sel===x.name);b.onclick=()=>{sel=x.name;stats();$("tiers").querySelector("h2").scrollIntoView({behavior:"smooth",block:"nearest"})};return b}));
+    box.append(...xs.map(x=>{const src=window.champSrc&&window.champSrc(x.name),b=el("button",src?"":x.name);b.type="button";b.title=x.name;b.setAttribute("aria-label",x.name);b.setAttribute("aria-pressed",sel===x.name);
+      if(src){const i=document.createElement("img");i.src=src;i.alt="";b.className="icon";b.append(i)}
+      b.onclick=()=>{sel=x.name;stats();const d=$("tiers").querySelector(".detail");if(d&&innerWidth<900)d.scrollIntoView({behavior:"smooth",block:"nearest"})};return b}));
     row.append(el("strong",label),box);return row}).filter(Boolean);
   const x=all[sel]||list[0];
-  if(x){const [w,g,k,d,a]=x.t;nodes.push(el("h2",x.name),el("p",pct(x)+"% won, "+g+(g===1?" game, ":" games, ")+((k+a)/(d||1)).toFixed(1)+" KDA"),el("strong","Played by"),...Object.entries(x.p).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][0]-a[1][0]).map(([n,v])=>el("div",n+": "+v[0]+" of "+v[1]+" won")))}
-  $("tiers").replaceChildren(...(nodes.length?nodes:[el("p","No champions recorded"+(lane?" for "+lane:"")+" yet.")]));
+  if(!x)return $("tiers").replaceChildren(el("p","No champions recorded"+(lane?" for "+lane:"")+" yet."));
+  const [,g,k,d,a]=x.t,panel=el("aside",""),left=el("div",""),wrap=el("div",""),numbers=el("div","");
+  panel.className="detail";wrap.className="tierwrap";numbers.className="nums";left.append(...nodes);
+  const src=(window.champArt&&window.champArt(x.name))||(window.champSrc&&window.champSrc(x.name));
+  if(src){const i=document.createElement("img");i.src=src;i.alt=x.name;i.className="art";i.onerror=()=>i.remove();panel.append(i)}
+  numbers.append(...[[pct(x)+"%","won"],[g,g===1?"game":"games"],[((k+a)/(d||1)).toFixed(1),"KDA"]].map(([top,bottom])=>{const n=el("div","");n.append(el("strong",top),el("small",bottom));return n}));
+  const lanes=el("div","");lanes.append(...roles.filter(r=>Object.values(game.record).some(p=>p.c?.[x.name]?.[r])).map(r=>{const i=icon(r);i.setAttribute("aria-label",r);i.removeAttribute("aria-hidden");return i}));
+  panel.append(el("h2",x.name),numbers,lanes,el("p","Best players"),...Object.entries(x.p).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][0]-a[1][0]).map(([n,v])=>{
+    const line=el("div",""),who=el("a",n),id=Object.keys(game.record).find(i=>game.record[i].name===n);line.className="pair";who.href="#player="+encodeURIComponent(id);who.style.color="inherit";
+    line.append(who,el("span",v[0]+" of "+v[1]+" won"));return line}));
+  wrap.append(left,panel);$("tiers").replaceChildren(wrap);
 }
 ["mplayers","mtier"].forEach(id=>document.getElementById(id).onclick=()=>{tier=id==="mtier";$("mplayers").setAttribute("aria-pressed",!tier);$("mtier").setAttribute("aria-pressed",tier);stats()});
 function list(){
@@ -375,11 +394,13 @@ function profile(){
   const champs=Object.entries(r.c||{}).map(([name,lanes])=>{const v=Object.values(lanes);return{name,w:v.reduce((s,x)=>s+x[0],0),g:v.reduce((s,x)=>s+x[1],0)}}).sort((x,y)=>y.g-x.g||y.w-x.w).slice(0,3);
   const tiles=list=>{const row=el("div","");row.className="tiles";row.append(...list.map(([top,bottom,cls])=>{const d=el("div",""),b=el("strong",top);if(cls)b.className=cls;d.append(b,el("small",bottom));return d}));return row};
   const h=el("h1",r.name);h.style.overflowWrap="anywhere";
-  box.replaceChildren(back,h,
+  const top=el("div","");top.className="hero";top.append(h,
     el("h2",rating(id)+" MMR · "+rank(rating(id))),
-    el("p","#"+(ids.indexOf(id)+1)+" of "+ids.length+" · "+r.w+" won, "+r.l+" lost, "+Math.round(100*r.w/(games||1))+"% · "+mvps+" MVP"),
+    el("p","#"+(ids.indexOf(id)+1)+" of "+ids.length+" · "+r.w+" won, "+r.l+" lost, "+Math.round(100*r.w/(games||1))+"% · "+mvps+" MVP"));
+  hero(top,r);
+  box.replaceChildren(back,top,
     el("h2",((k+a)/(d||1)).toFixed(1)+" KDA"),el("p",avg(k)+" / "+avg(d)+" / "+avg(a)+" average"),
-    el("h2","Top champions"),champs.length?tiles(champs.map(c=>[c.name,Math.round(100*c.w/c.g)+"% · "+c.g+(c.g===1?" game":" games")])):el("p","None recorded yet."),
+    el("h2","Most played"),champs.length?tiles(champs.map(c=>[c.name,Math.round(100*c.w/c.g)+"% · "+c.g+(c.g===1?" game":" games")])):el("p","None recorded yet."),
     el("h2","Last 10"),(r.last||[]).length?((row)=>{row.classList.add("last");[...row.children].forEach((t,i)=>{t.className=r.last[i][1]?"win":"loss";t.tabIndex=0;t.setAttribute("role","button");t.onkeydown=e=>{if(e.key==="Enter")t.click()};t.onclick=()=>{const g=box.querySelectorAll("details details")[i];if(!g)return;g.parentElement.open=true;g.open=true;g.scrollIntoView({behavior:"smooth"})}});return row})(tiles(r.last.map(([c,won,k,d,a])=>[c||"No champion",k+" / "+d+" / "+a]))):el("p","No games yet."));
   history(id,box);
 }
@@ -421,7 +442,7 @@ function itemPic(name){
 function scoreboard(g){
   const sign=n=>(n>0?"+":"")+n,sum=(t,key)=>t.list.reduce((n,x)=>n+(x[key]||0),0);
   const board=el("div","");board.className="score";
-  const head=el("div","");head.className="head";
+  const head=el("div","");head.className="sbhead";
   const team=j=>{const gold=sum(g.teams[j],"gold"),box=el("div","");box.className="team-name"+(j?" right":"")+(g.win===j?" won":"");box.append(el("b",j?"Red":"Blue"),el("small",(g.win===j?"Won":"Lost")+(gold?" · "+(gold/1000).toFixed(1)+"k gold":"")));return box};
   const score=el("div","");score.className="kills";const n=j=>{const s=el("span",sum(g.teams[j],"k"));if(g.win===j)s.className="won";return s};
   score.append(n(0),el("span","–"),n(1));head.append(team(0),score,team(1));board.append(head);
@@ -563,20 +584,51 @@ $("impgo").onclick=async()=>{
   catch(e){say("Could not import. Paste the whole text, and check you are the organiser.")}
   $("impgo").disabled=false;
 };
+const laneChamps={Baron:["Garen","Darius","Camille","Fiora"],Jungle:["Lee Sin","Vi","Graves","Kha'Zix"],Mid:["Ahri","Yasuo","Orianna","Zed"],Dragon:["Jinx","Ezreal","Kai'Sa","Caitlyn"],Support:["Thresh","Lulu","Leona","Nami"]};
+const hash=s=>[...s].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
+const played=lanes=>Object.values(lanes).reduce((n,a)=>n+a[1],0);
+const topChamps=r=>Object.entries(r.c||{}).sort((a,b)=>played(b[1])-played(a[1])).map(x=>x[0]);
+// the champion that stands for a player: their most played one in their main role
+function face(r){
+  const lane=Object.entries(r.by||{}).sort((a,b)=>b[1][1]-a[1][1])[0]?.[0]||"Mid";
+  const own=Object.entries(r.c||{}).filter(x=>x[1][lane]).sort((a,b)=>b[1][lane][1]-a[1][lane][1])[0];
+  return own?own[0]:laneChamps[lane][hash(r.name)%4];
+}
+function avatar(r){
+  const src=window.champSrc&&window.champSrc(face(r)),a=el(src?"img":"i",src?"":[...r.name][0].toUpperCase());a.className="av";if(src){a.src=src;a.alt=""}return a;
+}
+async function hero(box,r){
+  if(!r){box.dataset.art="";box.style.backgroundImage="";box.classList.remove("art");return}
+  const champ=face(r),key=champ+"|"+r.name;if(box.dataset.art===key)return;
+  if(!window.skinArt)return;
+  box.dataset.art=key;
+  const src=await window.skinArt(champ,hash(r.name));if(!src||box.dataset.art!==key)return;
+  const show=url=>{box.classList.add("art");box.style.backgroundImage="linear-gradient(0deg,var(--bg) 0,transparent 35%),linear-gradient(90deg,var(--bg) 15%,#090b12aa 40%,transparent 70%),url('"+url+"')"};
+  const probe=new Image();probe.onload=()=>show(src);probe.onerror=()=>show(window.champArt(champ));probe.src=src;
+}
 function stats(){
-  $("tiers").hidden=!tier;[$("top"),$("topline"),$("stats"),$("sfind"),document.querySelector(".srow")].forEach(n=>n.hidden=tier);
+  $("tiers").hidden=!tier;[$("hero"),$("top"),$("topline"),$("stats"),$("sfind"),document.querySelector(".srow")].forEach(n=>n.hidden=tier);
   $("champs").replaceChildren(...[...new Set(Object.values(game.record).flatMap(r=>Object.keys(r.c||{})))].map(n=>new Option(n)));
   if(tier)return tiers($("lane").value);
   const lane=$("lane").value,q=$("sfind").value.trim().toLowerCase();
-  const rows=Object.values(game.record).map(r=>{const t=[0,0,0,0,0,0];Object.entries(r.by||{}).forEach(([name,a])=>{if(!lane||name===lane)a.forEach((n,q)=>t[q]+=n)});const [w,g,k,d,a,m]=t;return{name:r.name,g,m,kda:(k+a)/(d||1),pct:Math.round(100*w/(g||1))}}).filter(x=>x.g).sort((a,b)=>b.kda-a.kda||b.pct-a.pct);
+  const rows=Object.values(game.record).map(r=>{const t=[0,0,0,0,0,0];Object.entries(r.by||{}).forEach(([name,a])=>{if(!lane||name===lane)a.forEach((n,q)=>t[q]+=n)});const [w,g,k,d,a,m]=t;return{r,name:r.name,g,m,kda:(k+a)/(d||1),pct:Math.round(100*w/(g||1))}}).filter(x=>x.g).sort((a,b)=>b.kda-a.kda||b.pct-a.pct);
   $("top").textContent=rows[0]?rows[0].name:"Stats";
+  hero($("hero"),rows[0]&&rows[0].r);
+  const fav=rows[0]?topChamps(rows[0].r).slice(0,3):[];$("most").textContent=fav.length?"Most played: "+fav.join(", "):"";
   $("topline").textContent=rows[0]?rows[0].kda.toFixed(1)+" KDA, "+rows[0].pct+"% won, "+rows[0].g+(rows[0].g===1?" game":" games"):"No games recorded"+(lane?" for "+lane:"")+" yet.";
-  $("stats").replaceChildren(...rows.map((x,n)=>{const li=el("li","");li.hidden=!x.name.toLowerCase().includes(q);li.append(el("span",n+1),el("strong",x.name),el("span",x.kda.toFixed(1)),el("span",x.pct+"%"),el("span",x.m),el("span",x.g));return li}));
+  $("stats").replaceChildren(...rows.map((x,n)=>{const li=el("li","");li.hidden=!x.name.toLowerCase().includes(q);const who=el("span",""),three=el("span","");who.className="whoname";who.append(avatar(x.r),el("strong",x.name));three.className="champs3";
+    three.append(...topChamps(x.r).slice(0,3).map(c=>{const src=window.champSrc&&window.champSrc(c);if(!src)return el("span","");const i=document.createElement("img");i.src=src;i.alt=c;i.title=c;return i}));
+    li.append(el("span",n+1),who,three,el("span",x.kda.toFixed(1)),el("span",x.pct+"%"),el("span",x.m),el("span",x.g));return li}));
 }
 $("lane").onchange=$("sfind").oninput=stats;
 $("tabs").replaceChildren(...["",...roles].map(r=>{const b=el("button",r||"All");b.type="button";b.setAttribute("aria-pressed",!r);b.onclick=()=>{$("lane").value=r;[...$("tabs").children].forEach(c=>c.setAttribute("aria-pressed",c===b));stats()};return b}));
 const icons={Baron:"M4 4h13l-4 4H8v5l-4 4z",Jungle:"M20 3C9 4 4 10 5 17l-2 4 4-3c8 1 13-5 13-15z",Mid:"M17 3h4v4L7 21H3v-4z",Dragon:"M13 2c1 5 7 7 6 13a7 7 0 01-14 0c0-4 3-5 3-8 2 1 3 3 3 5 2-2 3-6 2-10z",Support:"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"};
-const icon=r=>{const t=document.createElement("template");t.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:.3rem"><path d="'+icons[r]+'"/></svg>';return t.content.firstChild};
+const svgIcon=r=>{const t=document.createElement("template");t.innerHTML='<svg class="ri" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:.3rem"><path d="'+icons[r]+'"/></svg>';return t.content.firstChild};
+// the game's own role pictures; the drawn shapes above are only a fallback if they can't load
+const roleFile={Baron:"top",Jungle:"jungle",Mid:"middle",Dragon:"bottom",Support:"utility"};
+const icon=r=>{const i=document.createElement("img");i.className="ri";i.width=i.height=28;i.alt="";i.setAttribute("aria-hidden","true");i.style.cssText="vertical-align:middle;margin-right:.3rem";
+  i.onerror=()=>{const s=svgIcon(r),label=i.getAttribute("aria-label");if(label){s.setAttribute("aria-label",label);s.removeAttribute("aria-hidden")}i.replaceWith(s)};
+  i.src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-"+roleFile[r]+".png";return i};
 [...$("tabs").children].slice(1).forEach((b,i)=>b.prepend(icon(roles[i])));
 buttons.forEach(b=>b.closest(".lane").prepend(icon(b.dataset.lane)));
 $("f").onsubmit=e=>e.preventDefault();
@@ -671,6 +723,15 @@ ask();
     i.width=i.height=size;i.style.cssText="vertical-align:middle;margin-right:.4rem"+(size===80||n.closest(".tier button,.tiles")?";display:block;margin:0 auto .2rem":"");
     n.dataset.ic=1;n.prepend(i)});
   window.champSrc=n=>map.get(key(n));
+  const art=new Map(data.map(c=>[key(c.name),base+"/cdn/img/champion/splash/"+c.id+"_0.jpg"]));
+  window.champArt=n=>art.get(key(n));
+  const ids=new Map(data.map(c=>[key(c.name),c.id])),details=new Map();
+  // a splash from one of the champion's skins; the same player always gets the same one
+  window.skinArt=async(name,seed)=>{
+    const id=ids.get(key(name));if(!id)return;
+    if(!details.has(id))details.set(id,fetch(base+"/cdn/"+v+"/data/en_US/champion/"+id+".json").then(r=>r.json()).then(j=>j.data[id].skins.filter(s=>s.num&&!s.parentSkin).map(s=>s.num)).catch(()=>[]));
+    const skins=await details.get(id);
+    return base+"/cdn/img/champion/splash/"+id+"_"+(skins.length?skins[seed%skins.length]:0)+".jpg"};
   render();
   new MutationObserver(paint).observe(main,{childList:true,subtree:true});paint();
   const list=document.getElementById("champs"),fill=()=>{if(list.options.length<data.length)list.replaceChildren(...data.map(c=>new Option(c.name)))};
