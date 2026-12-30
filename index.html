@@ -266,8 +266,8 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
     remove:async n=>{ok(await files.remove([n]))},
     who:async()=>({id:await user.id(),admin:await user.isOwner()})
   };
-  window.server={readStats:async file=>{const champions=[...document.querySelectorAll("#champs option")].map(o=>o.value),items=window.itemNames||[];
-    const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items}});
+  window.server={readStats:async file=>{const champions=[...document.querySelectorAll("#champs option")].map(o=>o.value),items=window.itemNames||[],icons=Object.fromEntries(items.map(n=>[n,window.itemSrc(n)]));
+    const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items,icons}});
     if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},purge:async()=>{ok(await sb.rpc("purge_seats"));refresh()},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh()}};
   window.claude={use:async n=>n==="user"?user:(await session)?db:null};
   session.then(s=>{
