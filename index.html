@@ -266,8 +266,18 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
     remove:async n=>{ok(await files.remove([n]))},
     who:async()=>({id:await user.id(),admin:await user.isOwner()})
   };
+  // each player's face, name and items cut out and enlarged, so Gemini gets a closer look.
+  // The end screen is centred and scales with its height, so positions are measured in heights.
+  const zoomRows=async url=>{
+    const img=await createImageBitmap(await (await fetch(url,{cache:"no-store"})).blob()),H=img.height,mid=img.width/2,out=[];
+    for(const left of [-0.87,0.065])for(let i=0;i<5;i++){
+      const c=document.createElement("canvas");c.width=1200;c.height=227;
+      c.getContext("2d").drawImage(img,mid+left*H,(203+153.3*i)/1152*H,0.67*H,0.1267*H,0,0,c.width,c.height);
+      out.push(c.toDataURL("image/jpeg",0.92).split(",")[1])}
+    return out};
   window.server={readStats:async file=>{const champions=[...document.querySelectorAll("#champs option")].map(o=>o.value),items=window.itemNames||[],icons=Object.fromEntries(items.map(n=>[n,window.itemSrc(n)]));
-    const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items,icons}});
+    const zoom=await zoomRows(sb.storage.from("shots").getPublicUrl(file).data.publicUrl).catch(()=>[]);
+    const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items,icons,zoom}});
     if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},purge:async()=>{ok(await sb.rpc("purge_seats"));refresh()},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh()}};
   window.claude={use:async n=>n==="user"?user:(await session)?db:null};
   session.then(s=>{
