@@ -469,7 +469,7 @@ function checks(){
   box.replaceChildren(...nodes);
 }
 async function sendShot(file,name){
-  const pic=await createImageBitmap(file),scale=Math.min(1,1600/pic.width),c=document.createElement("canvas");
+  const pic=await createImageBitmap(file),scale=Math.min(1,2400/pic.width),c=document.createElement("canvas");
   c.width=Math.round(pic.width*scale);c.height=Math.round(pic.height*scale);c.getContext("2d").drawImage(pic,0,0,c.width,c.height);
   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
   await window.shots.add(name,blob);
