@@ -1029,9 +1029,19 @@ ask();
   window.champArt=n=>art.get(key(n));
   const ids=new Map(data.map(c=>[key(c.name),c.id])),details=new Map();
   // a splash from one of the champion's skins; the same player always gets the same one
+  // ids of the Epic-and-up skins (League rarities, from CommunityDragon); kept for a week
+  let rare;
+  const rareSkins=()=>rare||(rare=(async()=>{
+    try{const c=JSON.parse(localStorage.getItem("rare")||"null");if(c&&Date.now()-c.at<6048e5)return new Set(c.ids)}catch(e){}
+    try{const all=await(await fetch("https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json")).json();
+      const ids=Object.values(all).filter(s=>/Epic|Legendary|Mythic|Ultimate|Exalted|Transcendent/.test(s.rarity)).map(s=>s.id);
+      try{localStorage.setItem("rare",JSON.stringify({at:Date.now(),ids}))}catch(e){}
+      return new Set(ids)}
+    catch(e){return new Set()}})());
   window.skinArt=async(name,seed)=>{
     const id=ids.get(key(name));if(!id)return;
-    if(!details.has(id))details.set(id,fetch(base+"/cdn/"+v+"/data/en_US/champion/"+id+".json").then(r=>r.json()).then(j=>j.data[id].skins.filter(s=>s.num&&!s.parentSkin).map(s=>s.num)).catch(()=>[]));
+    if(!details.has(id))details.set(id,fetch(base+"/cdn/"+v+"/data/en_US/champion/"+id+".json").then(r=>r.json()).then(async j=>{const c=j.data[id],own=c.skins.filter(s=>s.num&&!s.parentSkin).map(s=>s.num),good=await rareSkins(),best=own.filter(n=>good.has(c.key*1000+n));
+      return best.length?best:own}).catch(()=>[]));
     const skins=await details.get(id);
     return base+"/cdn/img/champion/splash/"+id+"_"+(skins.length?skins[seed%skins.length]:0)+".jpg"};
   render();
