@@ -266,7 +266,8 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
     remove:async n=>{ok(await files.remove([n]))},
     who:async()=>({id:await user.id(),admin:await user.isOwner()})
   };
-  window.server={readStats:async file=>{const {data,error}=await sb.functions.invoke("read-stats",{body:{file}});
+  window.server={readStats:async file=>{const champions=[...document.querySelectorAll("#champs option")].map(o=>o.value),items=window.itemNames||[];
+    const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items}});
     if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},purge:async()=>{ok(await sb.rpc("purge_seats"));refresh()},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh()}};
   window.claude={use:async n=>n==="user"?user:(await session)?db:null};
   session.then(s=>{
@@ -671,7 +672,13 @@ async function readStats(g,e){
   const all=g.teams.flatMap(t=>t.list),done=new Set();
   for(const row of data.players||[]){
     const x=matchName(row.name,all);if(!x||done.has(x.id))continue;
-    done.add(x.id);Object.assign(e.v[x.id]||(e.v[x.id]={}),{K:row.k,D:row.d,A:row.a,Gold:row.gold});
+    done.add(x.id);const v=e.v[x.id]||(e.v[x.id]={});Object.assign(v,{K:row.k,D:row.d,A:row.a,Gold:row.gold});
+    // champions and items are guesses: only known names, and never over what the organiser typed
+    const known=(list,n)=>list.find(o=>o.toLowerCase()===String(n||"").trim().toLowerCase());
+    const champ=known([...document.querySelectorAll("#champs option")].map(o=>o.value),row.champion);
+    if(champ&&!v.C)v.C=champ;
+    const items=(row.items||[]).map(n=>known(window.itemNames||[],n)).filter(Boolean).slice(0,6);
+    if(items.length&&!v.I?.length)v.I=items;
     if(row.mvp)e.mvp=x.id;
   }
   return done.size;
