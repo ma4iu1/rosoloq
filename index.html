@@ -290,7 +290,7 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
   session.then(s=>{
     const add=(text,click)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=click;document.querySelector("nav").append(b)};
     if(s)add("Sign out",async()=>{await sb.auth.signOut();location.reload()});
-    else for(const [provider,name] of [["discord","Discord"],["google","Google"]])add("Sign in with "+name,()=>sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin}}));
+    else for(const [provider,name] of [["discord","Discord"]])add("Sign in with "+name,()=>sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin}}));
   });
 })();
 </script>
@@ -756,12 +756,22 @@ async function autoRead(){
   }catch(err){say("Could not read it: "+err.message)}
   reading=false;autoRead();
 }
-// in-game names have no #tag and long ones are cut off with "..."
-const plain=n=>String(n||"").split("#")[0].normalize("NFD").replace(/[\u0300-\u036f\s]/g,"").toLowerCase();
+// in-game names have no #tag, long ones are cut off with "...", and fancy letters are easy to misread
+const plain=n=>String(n||"").split("#")[0].normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g,"").replace(/[ロ口]/g,"").replace(/[^\p{L}\p{N}]/gu,"").replace(/0/g,"o").replace(/[1l|]/g,"i");
+// how many letters have to change to turn one name into the other
+function apart(a,b){
+  let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]!==b[j-1]));row=next}
+  return row[b.length];
+}
 function matchName(shown,list){
   const cut=/(\.\.\.|…)\s*$/.test(shown),k=plain(String(shown).replace(/(\.\.\.|…)\s*$/,""));
+  if(!k)return null;
   const hits=list.filter(x=>cut?plain(x.name).startsWith(k):plain(x.name)===k);
-  return k&&hits.length===1?hits[0]:null;
+  if(hits.length)return hits.length===1?hits[0]:null;
+  // nearly the same name: allow about one wrong letter in four, if only one player is that close
+  const near=list.map(x=>{const n=plain(x.name);return{x,d:apart(k,cut?n.slice(0,k.length):n)}}).sort((a,b)=>a.d-b.d);
+  return near[0]&&near[0].d<=Math.floor(k.length/4)&&near[0].d<(near[1]?.d??99)?near[0].x:null;
 }
 async function readStats(g,e){
   let data,fail;
@@ -769,8 +779,9 @@ async function readStats(g,e){
   if(!data)throw fail;
   window.lostPictures=data.pictures===0;
   const all=g.teams.flatMap(t=>t.list),done=new Set();
-  for(const row of data.players||[]){
-    const x=matchName(row.name,all);if(!x||done.has(x.id))continue;
+  const exact=row=>all.some(x=>plain(x.name)===plain(row.name));
+  for(const row of [...(data.players||[])].sort((a,b)=>exact(b)-exact(a))){
+    const x=matchName(row.name,all.filter(p=>!done.has(p.id)));if(!x)continue;
     done.add(x.id);const v=e.v[x.id]||(e.v[x.id]={});Object.assign(v,{K:row.k,D:row.d,A:row.a,Gold:row.gold});
     // champions and items are guesses: only known names, and never over what the organiser typed
     const known=(list,n)=>list.find(o=>o.toLowerCase()===String(n||"").trim().toLowerCase());
