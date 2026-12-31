@@ -742,12 +742,13 @@ function details(g){
   d.append(grid,save);return d;
 }
 // organiser only, while the site is open: read a newly recorded game and save it.
-// A game is tried once per visit; if not all 10 players are found, nothing is saved.
-const tried=new Set();let reading=false;
+// Each game is read automatically only once (every read costs money), even across page reloads.
+// If not all 10 players are found nothing is saved; the button in the game reads it again.
+const tried=new Set((()=>{try{return JSON.parse(localStorage.getItem("tried"))||[]}catch(e){return[]}})());let reading=false;
 async function autoRead(){
   if(!owner||reading||!window.server?.readStats)return;
   const g=(game.games||[]).find(g=>g.auto&&g.draw&&!tried.has(g.draw));if(!g)return;
-  reading=true;tried.add(g.draw);
+  reading=true;tried.add(g.draw);try{localStorage.setItem("tried",JSON.stringify([...tried].slice(-200)))}catch(e){}
   const key=g.no+":"+g.at,e=edits[key]||(edits[key]={v:{},mvp:""});
   try{
     say("Reading the screenshot…");
