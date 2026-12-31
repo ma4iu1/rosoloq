@@ -285,8 +285,8 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
   window.server={discord:async id=>{const {data,error}=await sb.rpc("discord_of",{uid:id});if(error)throw error;return data},readStats:async file=>{const champions=[...document.querySelectorAll("#champs option")].map(o=>o.value),items=window.itemNames||[],icons=Object.fromEntries(items.map(n=>[n,window.itemSrc(n)]));
     const zoom=await zoomRows(sb.storage.from("shots").getPublicUrl(file).data.publicUrl).catch(()=>[]);
     const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items,icons,zoom}});
-    if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},purge:async()=>{ok(await sb.rpc("purge_seats"));refresh()},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh()}};
-  window.claude={use:async n=>n==="user"?user:(await session)?db:null};
+    if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},seats:async()=>ok(await sb.rpc("free_seats")),purge:async()=>{ok(await sb.rpc("purge_seats"));refresh()},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh()}};
+  window.claude={use:async n=>n==="user"?user:db};
   session.then(s=>{
     const add=(text,click)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=click;document.querySelector("nav").append(b)};
     if(s)add("Sign out",async()=>{await sb.auth.signOut();location.reload()});
@@ -302,7 +302,7 @@ const show=()=>{const v=["#ladder","#stats","#apply","#rules"].includes(location
 addEventListener("hashchange",show);show();
 const roles=["Baron","Jungle","Mid","Dragon","Support"],$=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll("[data-lane]")];
-let owner=false,approved={},apps=[],db,me,myName="",loaded=false,editing=false,players=[],game={teams:null,record:{}},second={teams:null},live={teams:null},picked="",ready=false,filled=false;
+let owner=false,approved={},apps=[],db,me,myName="",loaded=false,editing=false,players=[],game={teams:null,record:{}},second={teams:null},live={teams:null},picked="",ready=false,filled=false,taken={};
 const running=()=>[["game/current",game],["game/second",second]].filter(([p,x])=>x.teams).map(([p,x])=>({path:p,teams:x.teams,draw:x.draw,mmr:x.mmr}));
 const playing=id=>running().some(g=>g.teams.some(t=>t.list.some(x=>x.id===id)));
 // your own game if you are in one, otherwise the tab you tapped
@@ -329,19 +329,21 @@ function render(){
   $("seats").hidden=!owner;
   $("undo").hidden=!owner||!game.games?.[0]?.teams[0].list[0].delta;
   $("draw").hidden=!owner;$("orgres").hidden=!owner||!live.teams;$("vs").hidden=!live.teams;
-  $("wait").hidden=!loaded||!!approved[me];
+  $("wait").hidden=!me||!loaded||!!approved[me];
   myName=(approved[me]||{}).name||"";$("who").hidden=!myName;$("who").textContent="Playing as "+myName;
   const all=[...(game.games||[])];
   const next=all.length?all[0].no+1:1;all.unshift(...running().map((g,i)=>({no:next+i,teams:g.teams,mmr:g.mmr})).reverse());
   $("games").replaceChildren(...(all.length?all.slice(0,30).map(row):[el("p","No games yet.")]));
   const seated=roles.flatMap(inLane),mine=players.find(p=>p.id===me);
-  const need=roles.filter(r=>inLane(r).length<2);$("count").textContent=seated.length+" of 10 seated"+(need.length?" · needs "+need.join(", ").replace(/, (?=[^,]*$)/," and "):"");
+  // visitors are only told how many seats are taken in each lane, not by whom
+  const count=r=>me?inLane(r).length:Math.min(2,taken[r]||0),total=roles.reduce((n,r)=>n+count(r),0);
+  const need=roles.filter(r=>count(r)<2);$("count").textContent=total+" of 10 seated"+(need.length?" · needs "+need.join(", ").replace(/, (?=[^,]*$)/," and "):"");
   $("draw").disabled=!ready||seated.length<10||running().length>1;
   buttons.forEach(b=>{
-    const r=b.dataset.lane,n=inLane(r).length,here=mine&&mine.lane===r,allowed=myLanes(),no=!here&&!!myName&&!!allowed&&!allowed.includes(r);
+    const r=b.dataset.lane,n=count(r),here=mine&&mine.lane===r,allowed=myLanes(),no=!here&&!!myName&&!!allowed&&!allowed.includes(r);
     $("c"+r).textContent=(no?"Not your lane · ":"")+(n===2?"Full":(2-n)+(n?" seat free":" seats free"));
-    b.textContent=here?"Leave":"Join";b.hidden=no||n===2&&!here;b.closest(".lane").classList.toggle("full",no||n===2&&!here);b.disabled=no||!here&&n===2});
-  const few=myLanes(),sent=apps.find(x=>x.id===me);$("third").hidden=!(few&&few.length<3&&!(sent&&sent.answers.length>4));
+    b.textContent=here?"Leave":"Join";b.hidden=!me||no||n===2&&!here;b.closest(".lane").classList.toggle("full",no||n===2&&!here);b.disabled=no||!here&&n===2});
+  const few=myLanes(),sent=apps.find(x=>x.id===me);$("third").hidden=!me||!(few&&few.length<3&&!(sent&&sent.answers.length>4));
   $("list").replaceChildren(...seated.map(p=>{
     const li=el("li",""),b=el("button","Remove");
     b.onclick=()=>write(()=>db.doc("players/"+p.id).delete(),"Removed.");
@@ -1022,9 +1024,18 @@ render();
   const d=c&&await c.use("db");
   me=user&&await user.id();
   owner=!!user&&await user.isOwner();
-  if(!d||!me)return say("Sign in to register.");
+  if(!d)return say("Sign in to register.");
   db=d;say("");render();
   const fail=()=>say("Could not load. Refresh the page.");
+  if(!me){
+    // not signed in: ladder, stats, games and free seats only
+    say("Sign in to register.");
+    const seats=()=>window.server?.seats().then(n=>{taken=n||{};render()}).catch(()=>{});seats();setInterval(seats,15000);
+    db.collection("approved").onSnapshot(q=>{approved={};q.docs.forEach(x=>approved[x.id]=x.data());loaded=true;render()},fail);
+    db.doc("game/second").onSnapshot(s=>{second=s.exists?{teams:null,...s.data()}:{teams:null};if(second.teams&&!second.mmr)second.teams=null;render()},()=>{});
+    db.doc("game/current").onSnapshot(s=>{if(s.exists)game={teams:null,record:{},...s.data()};if(game.teams&&!game.mmr)game.teams=null;render()},fail);
+    return;
+  }
   db.collection("applications").onSnapshot(q=>{apps=q.docs.map(x=>({id:x.id,answers:x.data().answers||[]}));render();list()},()=>{});
   db.collection("approved").onSnapshot(q=>{approved={};q.docs.forEach(x=>approved[x.id]=x.data());loaded=true;render();list()},fail);
   
@@ -1059,7 +1070,7 @@ $("af").onsubmit=async e=>{
   $("amsg").textContent="";
   answers[at]=v;
   if(at<qs.length-1){at++;ask();$("ans").focus();return}
-  if(!db)return $("amsg").textContent="Sign in to apply.";
+  if(!db||!me)return $("amsg").textContent="Sign in to apply.";
   $("next").disabled=true;
   try{await db.doc("applications/"+me).set({answers});$("af").hidden=true;$("amsg").textContent="Application sent. Wait for the organiser to approve you."}
   catch(err){$("next").disabled=false;$("amsg").textContent="Not sent. Ask the organiser to check your access."}
