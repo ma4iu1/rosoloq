@@ -254,9 +254,11 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
 (()=>{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),subs=[];
   const session=sb.auth.getSession().then(r=>r.data.session);
-  const refresh=()=>subs.forEach(f=>f());
+  // a burst of changes (ten people tapping Accept) reloads once, not once per change
+  let queued=0;const refresh=()=>{queued||(queued=setTimeout(()=>{queued=0;subs.forEach(f=>f())},250))};
   const ok=r=>{if(r.error)throw r.error;return r.data};
-  const watch=(load,next,fail)=>{const run=()=>load().then(next).catch(e=>fail&&fail(e));subs.push(run);run()};
+  // on a slow connection an older answer can arrive after a newer one: ignore it
+  const watch=(load,next,fail)=>{let asked=0,shown=0;const run=()=>{const n=++asked;load().then(v=>{if(n>shown){shown=n;next(v)}}).catch(e=>{if(n>shown)fail&&fail(e)})};subs.push(run);run()};
   const db={
     doc:path=>({
       set:async data=>{ok(await sb.from("docs").upsert({path,data}));refresh()},
