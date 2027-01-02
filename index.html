@@ -254,20 +254,29 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
 (()=>{
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),subs=[];
   const session=sb.auth.getSession().then(r=>r.data.session);
-  // a burst of changes (ten people tapping Accept) reloads once, not once per change
-  let queued=0;const refresh=()=>{queued||(queued=setTimeout(()=>{queued=0;subs.forEach(f=>f())},250))};
+  // Only reload what changed. A burst (ten people tapping Accept) is gathered into one reload.
+  // refresh() with no paths reloads everything.
+  let queued=0,changed=new Set();
+  const refresh=(...paths)=>{(paths.length?paths:[""]).forEach(p=>changed.add(p||""));
+    queued||(queued=setTimeout(()=>{const list=[...changed];changed=new Set();queued=0;
+      subs.forEach(x=>{if(list.some(p=>!p||p.startsWith(x.key)||x.key.startsWith(p)))x.run()})},250))};
+  // a seat change can also move the countdown and draw the teams
+  const after=path=>path.startsWith("players/")?[path,"ready/","game/","accepts/"]:[path];
   const ok=r=>{if(r.error)throw r.error;return r.data};
   // on a slow connection an older answer can arrive after a newer one: ignore it
-  const watch=(load,next,fail)=>{let asked=0,shown=0;const run=()=>{const n=++asked;load().then(v=>{if(n>shown){shown=n;next(v)}}).catch(e=>{if(n>shown)fail&&fail(e)})};subs.push(run);run()};
+  const watch=(key,load,next,fail)=>{let asked=0,shown=0;const run=()=>{const n=++asked;load().then(v=>{if(n>shown){shown=n;next(v)}}).catch(e=>{if(n>shown)fail&&fail(e)})};subs.push({key,run});run()};
   const db={
     doc:path=>({
-      set:async data=>{ok(await sb.from("docs").upsert({path,data}));refresh()},
-      delete:async()=>{ok(await sb.from("docs").delete().eq("path",path));refresh()},
-      onSnapshot:(next,fail)=>watch(async()=>{const row=ok(await sb.from("docs").select("data").eq("path",path).maybeSingle());return{exists:!!row,data:()=>row.data,metadata:{fromCache:false}}},next,fail)
+      set:async data=>{ok(await sb.from("docs").upsert({path,data}));refresh(...after(path))},
+      delete:async()=>{ok(await sb.from("docs").delete().eq("path",path));refresh(...after(path))},
+      onSnapshot:(next,fail)=>watch(path,async()=>{const row=ok(await sb.from("docs").select("data").eq("path",path).maybeSingle());return{exists:!!row,data:()=>row.data,metadata:{fromCache:false}}},next,fail)
     }),
-    collection:name=>({onSnapshot:(next,fail)=>watch(async()=>({docs:ok(await sb.from("docs").select("path,data").like("path",name+"/%")).map(r=>({id:r.path.slice(name.length+1),data:()=>r.data}))}),next,fail)})
+    collection:name=>({onSnapshot:(next,fail)=>watch(name+"/",async()=>({docs:ok(await sb.from("docs").select("path,data").like("path",name+"/%")).map(r=>({id:r.path.slice(name.length+1),data:()=>r.data}))}),next,fail)})
   };
-  sb.channel("docs").on("postgres_changes",{event:"*",schema:"public",table:"docs"},refresh).subscribe();
+  // after a dropped connection comes back, reload everything once in case something was missed
+  let joined=false;
+  sb.channel("docs").on("postgres_changes",{event:"*",schema:"public",table:"docs"},c=>refresh(c.new?.path||c.old?.path))
+    .subscribe(status=>{if(status==="SUBSCRIBED"){if(joined)refresh();joined=true}});
   const user={id:async()=>{const s=await session;return s?s.user.id:null},isOwner:async()=>!!(await sb.rpc("is_admin")).data};
   const files=sb.storage.from("shots");
   window.shots={
@@ -288,7 +297,7 @@ const SUPABASE_KEY="sb_publishable_ZliwwTmeAYGJBjdzJBJdfQ_RJT2lCLP";
   window.server={discord:async id=>{const {data,error}=await sb.rpc("discord_of",{uid:id});if(error)throw error;return data},readStats:async file=>{const champions=[...document.querySelectorAll("#champs option")].map(o=>o.value),items=window.itemNames||[],icons=Object.fromEntries(items.map(n=>[n,window.itemSrc(n)]));
     const zoom=await zoomRows(sb.storage.from("shots").getPublicUrl(file).data.publicUrl).catch(()=>[]);
     const {data,error}=await sb.functions.invoke("read-stats",{body:{file,champions,items,icons,zoom}});
-    if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},seats:async()=>ok(await sb.rpc("free_seats")),backup:async()=>ok(await sb.from("docs").select("path,data").or("path.like.approved/%,path.like.applications/%,path.in.(game/current,game/second)")),purge:async()=>{ok(await sb.rpc("purge_seats"));refresh()},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh()}};
+    if(error)throw new Error((await error.context?.json?.().catch(()=>null))?.error||error.message);return data},seats:async()=>ok(await sb.rpc("free_seats")),backup:async()=>ok(await sb.from("docs").select("path,data").or("path.like.approved/%,path.like.applications/%,path.in.(game/current,game/second)")),purge:async()=>{ok(await sb.rpc("purge_seats"));refresh("players/","ready/")},now:async()=>(await sb.rpc("ms_now")).data,expire:async()=>{await sb.rpc("expire_ready");refresh("players/","ready/")}};
   window.claude={use:async n=>n==="user"?user:db};
   session.then(s=>{
     const add=(text,click)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=click;document.querySelector("nav").append(b)};
