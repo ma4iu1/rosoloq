@@ -146,7 +146,7 @@ h1 .streak{font-size:.6em}
 @media(prefers-reduced-motion:reduce){.streak i{animation:none!important}}
 .records{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem}#records{margin-top:2rem}
 .records a{display:flex;flex-direction:column;gap:.2rem;padding:.9rem;background:var(--card);color:var(--ink);text-decoration:none;min-width:0;overflow-wrap:anywhere}.records b{font-size:2rem;line-height:1.1;color:var(--gold)}
-.cardbox{border:0;padding:1rem;background:var(--card);color:var(--ink);max-width:min(92vw,30rem)}.cardbox img{width:100%;display:block}.cardbox .row{display:flex;gap:.75rem;align-items:center;margin-top:.75rem;flex-wrap:wrap}.cardbox a{color:var(--gold)}.cardbox::backdrop{background:#000c}
+.cardbox{border:0;padding:1rem;background:var(--card);color:var(--ink);max-width:min(92vw,30rem)}.cardbox>img{width:auto;max-width:100%;max-height:70vh;margin:0 auto;display:block}.cardbox .row{display:flex;gap:.75rem;align-items:center;margin-top:.75rem;flex-wrap:wrap}.cardbox a{color:var(--gold)}.cardbox::backdrop{background:#000c}
 .rf{display:inline-block;flex:none;line-height:0;vertical-align:middle}.rf>span{display:block;padding:3px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--ring)}.rf .av{line-height:normal}
 .r-rookie{--ring:#7d8192}.r-brawler{--ring:linear-gradient(160deg,#eab08a,#8a5230)}.r-contender{--ring:linear-gradient(160deg,#fff,#7f93ad)}
 .r-veteran{--ring:linear-gradient(160deg,#fff0b8,#e5a526,#fff0b8);filter:drop-shadow(0 0 4px #e5b453)}.r-elite{--ring:linear-gradient(160deg,#c9fff2,#17b99b,#c9fff2);filter:drop-shadow(0 0 5px #3fd0b5)}
@@ -775,28 +775,42 @@ function records(){
     a.append(el("small",n),el("b",b.v.toLocaleString("en-GB")),el("strong",game.record[b.id].name.split("#")[0]),el("small",b.note));return a});
   box.hidden=!cards.length;const grid=el("div","");grid.className="records";grid.append(...cards);box.replaceChildren(el("h2","Records"),grid);
 }
-// a square picture of one player's numbers, to post in Discord
+// a picture of one player's numbers, with their skin art, to post in Discord
+// a picture that will not load is left out, so the card can still be saved
+const loadPic=src=>new Promise(done=>{if(!src)return done();const i=new Image();i.crossOrigin="anonymous";i.onload=()=>done(i);i.onerror=()=>done();setTimeout(done,6000);i.src=src});
 async function playerCard(id){
-  const r=game.record[id],c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=1080;
+  const r=game.record[id],W=1080,H=1350,c=document.createElement("canvas"),g=c.getContext("2d");c.width=W;c.height=H;
   const t=[0,0,0,0,0,0];Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>t[q]+=n));
   const [,n,k,d,a,mvps]=t,games=r.w+r.l;let streak=0;for(const x of r.last||[]){if(!x[1])break;streak++}
-  const bg=g.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,"#1a2040");bg.addColorStop(1,"#090b12");g.fillStyle=bg;g.fillRect(0,0,1080,1080);
-  g.strokeStyle=placed(r)?{Rookie:"#9a9eae",Brawler:"#d08c5c",Contender:"#cfe0f5",Veteran:"#ffcf5c",Elite:"#3fe0c0",Champion:"#ff5a60",Legend:"#b978ff"}[rank(rating(id))]:"#d9b45b";g.lineWidth=placed(r)?16:8;g.strokeRect(30,30,1020,1020);g.textAlign="center";
-  const text=(s,x,y,size,colour,bold)=>{g.fillStyle=colour||"#f2f2f2";let z=size;do{g.font=(bold?"bold ":"")+z+"px system-ui,sans-serif";z-=4}while(g.measureText(s).width>960&&z>20);g.fillText(s,x,y)};
-  text("INHOUSE PE BUDGET",540,130,44,"#d9b45b",true);
-  text(r.name.split("#")[0],540,280,120,null,true);
-  text(placed(r)?rank(rating(id))+" · "+rating(id)+" MMR":"Placement "+games+" of "+PLACEMENT,540,370,56,"#d9b45b");
-  if(streak>1)text("🔥 "+streak+" wins in a row",540,450,48,"#ff8a4d",true);
-  [[r.w+"–"+r.l,"Record"],[Math.round(100*r.w/(games||1))+"%","Win rate"],[((k+a)/(d||1)).toFixed(1),"KDA"],[String(mvps),"MVP"]].forEach(([v,label],i)=>{const x=165+250*i;text(v,x,590,76,null,true);text(label,x,645,34,"#8b93b8")});
+  const colour=placed(r)?{Rookie:"#9a9eae",Brawler:"#d08c5c",Contender:"#cfe0f5",Veteran:"#ffcf5c",Elite:"#3fe0c0",Champion:"#ff5a60",Legend:"#b978ff"}[rank(rating(id))]:"#d9b45b";
+  const F='"Barlow Condensed",Impact,sans-serif';try{await Promise.all([document.fonts.load('700 100px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow Condensed"')])}catch{}
+  // their chosen skin; the champion's usual art if that one cannot be used
+  const champ=face(r),art=await loadPic(window.skinArt&&await window.skinArt(champ,seedOf(r)))||await loadPic(window.skinArt&&await window.skinArt(champ,{num:0}));
+  g.fillStyle="#090b12";g.fillRect(0,0,W,H);
+  if(art){const h=820,z=Math.max(W/art.width,h/art.height),w=art.width*z;g.save();g.beginPath();g.rect(0,0,W,h);g.clip();g.drawImage(art,(W-w)/2,0,w,art.height*z);g.restore()}
+  const fade=g.createLinearGradient(0,300,0,820);fade.addColorStop(0,"#090b1200");fade.addColorStop(.6,"#090b12bb");fade.addColorStop(1,"#090b12");g.fillStyle=fade;g.fillRect(0,300,W,522);
+  const glow=g.createRadialGradient(W/2,H,0,W/2,H,700);glow.addColorStop(0,colour+"44");glow.addColorStop(1,colour+"00");g.fillStyle=glow;g.fillRect(0,650,W,700);
+  const top=g.createLinearGradient(0,0,0,190);top.addColorStop(0,"#090b12dd");top.addColorStop(1,"#090b1200");g.fillStyle=top;g.fillRect(0,0,W,190);
+  g.textAlign="center";
+  const text=(s,x,y,size,fill,weight,max)=>{let z=size;do{g.font=(weight||700)+" "+z+"px "+F;z-=4}while(g.measureText(s).width>(max||960)&&z>18);g.fillStyle=fill||"#f4f2ec";g.fillText(s,x,y)};
+  const panel=(x,y,w,h,line)=>{g.beginPath();g.moveTo(x+18,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h-18);g.lineTo(x+w-18,y+h);g.lineTo(x,y+h);g.lineTo(x,y+18);g.closePath();g.fillStyle="#121626e0";g.fill();g.strokeStyle=line||"#ffffff22";g.lineWidth=2;g.stroke()};
+  text("INHOUSE PE BUDGET",W/2,90,42,"#f0c97a");
+  g.shadowColor="#000";g.shadowBlur=24;text(r.name.split("#")[0].toUpperCase(),W/2,700,150);g.shadowBlur=0;
+  const title=(placed(r)?rank(rating(id))+"  ·  "+rating(id)+" MMR":"Placement "+games+" of "+PLACEMENT).toUpperCase();
+  g.font="700 52px "+F;const pw=Math.min(900,g.measureText(title).width+90);panel((W-pw)/2,735,pw,80,colour);text(title,W/2,793,52,colour,700,pw-50);
+  [[r.w+"–"+r.l,"RECORD"],[Math.round(100*r.w/(games||1))+"%","WIN RATE"],[((k+a)/(d||1)).toFixed(1),"KDA"],[String(mvps),"MVP"]].forEach(([v,label],i)=>{const x=60+245*i;panel(x,850,225,150);text(v,x+112,935,78,null,700,200);text(label,x+112,980,30,"#99a1c6",600)});
+  // the latest five results, newest on the right
+  const last=(r.last||[]).slice(0,5).reverse();
+  last.forEach((x,i)=>{const px=W/2+(i-(last.length-1)/2)*66-27;g.fillStyle=x[1]?"#2fb872":"#e0505a";g.fillRect(px,1030,54,54);text(x[1]?"W":"L",px+27,1070,36,"#fff")});
+  if(streak>1)text("🔥 "+streak+" WINS IN A ROW",W/2,1132,40,"#ff9a55");
   const champs=Object.entries(r.c||{}).map(([name,lanes])=>[name,Object.values(lanes).reduce((s,v)=>s+v[1],0)]).sort((x,y)=>y[1]-x[1]).slice(0,3);
-  if(champs.length){
-    text("Most played",540,740,34,"#8b93b8");
-    // a picture that will not load is left out, so the card can still be saved
-    const pics=await Promise.all(champs.map(([name])=>new Promise(done=>{const src=window.champSrc&&window.champSrc(name);if(!src)return done();const i=new Image();i.crossOrigin="anonymous";i.onload=()=>done(i);i.onerror=()=>done();setTimeout(done,3000);i.src=src})));
-    champs.forEach(([name,count],i)=>{const x=540+(i-(champs.length-1)/2)*300;if(pics[i])g.drawImage(pics[i],x-75,775,150,150);else text(name,x,860,40,null,true);
-      text((pics[i]?name+" · ":"")+count+(count===1?" game":" games"),x,965,30)});
-  }
-  text(location.host,540,1025,30,"#8b93b8");
+  const pics=await Promise.all(champs.map(([name])=>loadPic(window.champSrc&&window.champSrc(name))));
+  champs.forEach(([name,count],i)=>{const x=W/2+(i-(champs.length-1)/2)*250;
+    g.save();g.beginPath();g.arc(x,1210,56,0,7);g.fillStyle="#1b2036";g.fill();g.clip();if(pics[i])g.drawImage(pics[i],x-60,1150,120,120);g.restore();
+    g.beginPath();g.arc(x,1210,57,0,7);g.strokeStyle=colour;g.lineWidth=4;g.stroke();
+    text(name+" · "+count,x,1300,30,null,600,230)});
+  text(location.host,W/2,1332,24,"#99a1c6",600);
+  g.strokeStyle=colour;g.lineWidth=10;g.strokeRect(18,18,W-36,H-36);g.strokeStyle="#ffffff30";g.lineWidth=2;g.strokeRect(34,34,W-68,H-68);
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/png"));
 }
 function shareButton(id){
