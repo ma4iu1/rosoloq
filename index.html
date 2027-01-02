@@ -191,6 +191,7 @@ h1 .rf{margin-right:.6rem;font-size:1.5rem}
 .skinbox{width:min(92vw,34rem);max-width:min(92vw,34rem)}.skinbox select{font:inherit;width:100%;padding:.5rem;background:var(--card);color:var(--ink);color-scheme:dark}
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem;max-height:55vh;overflow:auto;margin:.5rem 0}
 .skins button{display:flex;flex-direction:column;gap:.25rem;padding:.25rem;min-width:0;text-transform:none;font-size:inherit;background:none;color:var(--ink);border:1px solid var(--line)}.skins img{width:100%;aspect-ratio:1;object-fit:cover}.skins small{font-size:.75rem;line-height:1.2}
+.skinhead{grid-column:1/-1}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -789,9 +790,12 @@ function skinButton(id){
       catch{msg.textContent="Not saved. Try again."}};
     let asked=0;
     champ.onchange=async()=>{const name=champ.value,n=++asked;grid.replaceChildren();msg.textContent=name?"Loading…":"";if(!name)return;
-      try{const list=await window.skinList(name);if(n!==asked)return;msg.textContent="";
-        grid.append(...list.map(skin=>{const b=el("button",""),img=document.createElement("img");b.type="button";img.src=skin.pic;img.alt="";img.loading="lazy";b.append(img,el("small",skin.title));b.onclick=()=>save({champ:name,num:skin.num});return b}))}
-      catch{msg.textContent="Could not load the skins. Try again."}};
+      const [wild,pc]=await Promise.all([window.wildSkins(name).catch(()=>null),window.skinList(name).catch(()=>null)]);if(n!==asked)return;
+      const tile=(skin,pick)=>{const b=el("button",""),img=document.createElement("img");b.type="button";img.src=skin.pic;img.alt="";img.loading="lazy";b.append(img,el("small",skin.title));b.onclick=()=>save(pick);return b};
+      const head=text=>{const h=el("strong",text);h.className="skinhead";return h};
+      msg.textContent=!wild&&!pc?"Could not load the skins. Try again.":!wild?"Wild Rift skins could not load.":!wild.length?"No Wild Rift pictures found for this champion.":"";
+      if(wild?.length)grid.append(head("Wild Rift"),...wild.map(k=>tile(k,{champ:name,num:0,src:k.src,icon:k.icon})));
+      if(pc?.length)grid.append(head("PC"),...pc.map(k=>tile(k,{champ:name,num:k.num})))};
     auto.onclick=()=>save(null);close.onclick=()=>d.close();d.onclose=()=>d.remove();
     row.append(auto,close);d.append(champ,msg,grid,row);document.body.append(d);d.showModal();
     const now=skinPicks[me]?.champ;if(now){champ.value=now;champ.onchange()}
@@ -1158,7 +1162,9 @@ const topChamps=r=>Object.entries(r.c||{}).sort((a,b)=>played(b[1])-played(a[1])
 // the skin a player chose for themselves, if any
 let skinPicks={};
 const pickOf=r=>{for(const id in skinPicks)if(approved[id]?.name===r.name||game.record[id]?.name===r.name)return skinPicks[id]};
-const seedOf=r=>{const p=pickOf(r);return p?{num:p.num}:hash(r.name)};
+const seedOf=r=>{const p=pickOf(r);return p?{num:p.num,src:wikiPic(p.src)}:hash(r.name)};
+// players write their own choice, so only a wiki picture address is ever used
+const wikiPic=u=>/^https:\/\/wiki\.leagueoflegends\.com\/[^"'()\\\s<>]*(?:'[^"()\\\s<>]*)?$/.test(u||"")?u:"";
 function face(r){
   const chosen=pickOf(r);if(chosen)return chosen.champ;
   const lane=Object.entries(r.by||{}).sort((a,b)=>b[1][1]-a[1][1])[0]?.[0]||"Mid";
@@ -1167,6 +1173,8 @@ function face(r){
 }
 // swap a default champion picture for the player's own skin, the same one as on their page
 function skinned(img,r){
+  const small=wikiPic(pickOf(r)?.icon);
+  if(small){const probe=new Image();probe.onload=()=>img.src=small;probe.src=small;return}
   window.skinArt&&window.skinArt(face(r),seedOf(r)).then(url=>{if(!url)return;const tile=url.replace("/splash/","/tiles/"),probe=new Image();probe.onload=()=>img.src=tile;probe.src=tile})}
 function avatar(r){
   const champ=face(r),src=window.champSrc&&window.champSrc(champ),a=el(src?"img":"i",src?"":[...r.name][0].toUpperCase());a.className="av";
@@ -1182,7 +1190,7 @@ function framed(pic,r){
 }
 async function hero(box,r){
   if(!r){box.dataset.art="";box.style.backgroundImage="";box.classList.remove("art");return}
-  const champ=face(r),seed=seedOf(r),key=champ+"|"+r.name+"|"+(seed.num??"");if(box.dataset.art===key)return;
+  const champ=face(r),seed=seedOf(r),key=champ+"|"+r.name+"|"+(seed.src||seed.num||0);if(box.dataset.art===key)return;
   if(!window.skinArt)return;
   box.dataset.art=key;
   const src=await window.skinArt(champ,seed);if(!src||box.dataset.art!==key)return;
@@ -1362,13 +1370,21 @@ ask();
       try{localStorage.setItem("rare",JSON.stringify({at:Date.now(),ids}))}catch(e){}
       return new Set(ids)}
     catch(e){return new Set()}})());
+  // Wild Rift's own skins, listed by the League wiki
+  window.wildSkins=async name=>{
+    const q=new URLSearchParams({action:"query",generator:"allimages",gaiprefix:name+" ",gailimit:"500",prop:"imageinfo",iiprop:"url",iiurlwidth:"240",format:"json",origin:"*"});
+    const j=await (await fetch("https://wiki.leagueoflegends.com/en-us/api.php?"+q)).json();
+    const files=new Map(Object.values(j.query?.pages||{}).map(p=>[p.title.replace(/^File:/,"").replaceAll("_"," "),p.imageinfo?.[0]]));
+    return [...files].flatMap(([file,info])=>{const m=file.match(/^(.+)Skin WR\.jpg$/);if(!m||!info||!m[1].startsWith(name+" "))return[];
+      const skin=m[1].slice(name.length+1),round=files.get(m[1]+"Circle WR.png");
+      return[{title:skin.replace(/([a-z])([A-Z])/g,"$1 $2"),pic:info.thumburl||info.url,src:info.url,icon:round?.url||info.thumburl||info.url}]})};
   // every skin of one champion, for the player's own picker
   window.skinList=async name=>{const id=ids.get(key(name));if(!id)return[];
     const j=await (await fetch(base+"/cdn/"+v+"/data/en_US/champion/"+id+".json")).json();
     return j.data[id].skins.filter(s=>!s.parentSkin).map(s=>({num:s.num,title:s.num?s.name:"Default",pic:base+"/cdn/img/champion/tiles/"+id+"_"+s.num+".jpg"}))};
   window.skinArt=async(name,seed)=>{
     const id=ids.get(key(name));if(!id)return;
-    if(seed&&typeof seed==="object")return base+"/cdn/img/champion/splash/"+id+"_"+seed.num+".jpg";
+    if(seed&&typeof seed==="object")return seed.src||base+"/cdn/img/champion/splash/"+id+"_"+seed.num+".jpg";
     if(!details.has(id))details.set(id,fetch(base+"/cdn/"+v+"/data/en_US/champion/"+id+".json").then(r=>r.json()).then(async j=>{const c=j.data[id],own=c.skins.filter(s=>s.num&&!s.parentSkin).map(s=>s.num),good=await rareSkins(),best=own.filter(n=>good.has(c.key*1000+n));
       return best.length?best:own}).catch(()=>[]));
     const skins=await details.get(id);
