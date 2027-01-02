@@ -170,6 +170,20 @@ h1 .rf{margin-right:.6rem;font-size:1.5rem}
 #ladder .whoname>.streak{grid-column:2/-1;justify-self:start;margin:0;font-size:.85rem}
 #ladder .whoname>.streak.s3,#ladder .whoname>.streak.s4{font-size:1rem}
 }
+#podium>div{min-width:0}
+@media(max-width:600px){#ladder li:not(.empty),#page-ladder .head,#ladder li.empty.head{padding-left:.6rem!important;padding-right:.3rem!important}}
+@media(max-width:600px){
+#podium b{font-size:1.05rem!important;line-height:1.15;overflow-wrap:anywhere}
+.srow,#stats li:not(.empty){grid-template-columns:1rem minmax(0,1fr) 2rem 2.6rem 2.8rem!important;gap:.3rem!important;font-size:.9rem}
+.srow{white-space:nowrap;font-size:.8rem!important}
+.srow>:nth-child(6),#stats li:not(.empty)>:nth-child(6){display:none}
+#stats .whoname{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.45rem;align-items:center}
+#stats .whoname>:first-child{grid-column:1;grid-row:1/span 2}
+#stats .whoname>strong{grid-column:2;font-size:.95rem;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#stats .whoname>strong:last-child{grid-row:1/span 2}
+#stats .whoname>small{grid-column:2}
+#stats .whoname .tag{display:none}
+}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -423,7 +437,7 @@ function render(){
   stats();profile();notPlayed();records();
   const ranked=ids.filter(id=>placed(rec(id))),others=ids.filter(id=>!placed(rec(id)));
   $("placed").textContent=ranked.length+" placed · "+others.length+" in placement";
-  $("podium").replaceChildren(...[1,0,2].filter(n=>ranked[n]).map(n=>{const r=rec(ranked[n]),d=el("div","");d.className="p"+(n+1);const pic=el("i",""),src=window.champSrc&&window.champSrc(face(r));if(src){const img=document.createElement("img");img.src=src;img.alt="";pic.append(img)}else pic.textContent=[...r.name][0].toUpperCase();d.append(pic,el("small",n+1),el("b",r.name),el("small",(rating(ranked[n]))+" MMR"));return d}));
+  $("podium").replaceChildren(...[1,0,2].filter(n=>ranked[n]).map(n=>{const r=rec(ranked[n]),d=el("div","");d.className="p"+(n+1);const pic=el("i",""),src=window.champSrc&&window.champSrc(face(r));if(src){const img=document.createElement("img");img.src=src;img.alt="";pic.append(img)}else pic.textContent=[...r.name][0].toUpperCase();d.append(pic,el("small",n+1),el("b",r.name.split("#")[0]),el("small",(rating(ranked[n]))+" MMR"));return d}));
   const ladderRow=(id,place)=>{
     const r=rec(id),li=el("li",""),who=el("span",""),sum=[0,0,0,0,0,0];li.dataset.name=r.name.toLowerCase();
     Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>sum[q]+=n));
@@ -1119,7 +1133,7 @@ function stats(){
   hero($("hero"),best&&best.r);
   const fav=best?topChamps(best.r).slice(0,3):[];$("most").textContent=fav.length?"Most played: "+fav.join(", "):"";
   $("topline").textContent=best?best.kda.toFixed(1)+" KDA, "+best.pct+"% won, "+best.g+(best.g===1?" game":" games"):rows.length?"No one has finished "+PLACEMENT+" placement games yet.":"No games recorded"+(lane?" for "+lane:"")+" yet.";
-  $("stats").replaceChildren(...rows.map((x,n)=>{const li=el("li","");li.hidden=!x.name.toLowerCase().includes(q);const who=el("span",""),three=el("span","");who.className="whoname";who.append(avatar(x.r),el("strong",x.name),...(placed(x.r)?[]:[el("small",gamesOf(x.r)+"/"+PLACEMENT)]));three.className="champs3";
+  $("stats").replaceChildren(...rows.map((x,n)=>{const li=el("li","");li.hidden=!x.name.toLowerCase().includes(q);const who=el("span",""),three=el("span","");who.className="whoname";const [short,tag]=x.name.split("#"),label=el("strong",short);if(tag!==undefined){const h=el("span","#"+tag);h.className="tag";label.append(h)}who.append(avatar(x.r),label,...(placed(x.r)?[]:[el("small",gamesOf(x.r)+"/"+PLACEMENT)]));three.className="champs3";
     three.append(...topChamps(x.r).slice(0,3).map(c=>{const src=window.champSrc&&window.champSrc(c);if(!src)return el("span","");const i=document.createElement("img");i.src=src;i.alt=c;i.title=c;return i}));
     li.append(el("span",placed(x.r)?n+1:"–"),who,three,el("span",x.kda.toFixed(1)),el("span",x.pct+"%"),el("span",x.m),el("span",x.g));return li}));
 }
