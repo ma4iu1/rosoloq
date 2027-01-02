@@ -144,6 +144,32 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 h1 .streak{font-size:.6em}
 @keyframes burn{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.18,1.28) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.streak i{animation:none!important}}
+.records{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem}#records{margin-top:2rem}
+.records a{display:flex;flex-direction:column;gap:.2rem;padding:.9rem;background:var(--card);color:var(--ink);text-decoration:none;min-width:0;overflow-wrap:anywhere}.records b{font-size:2rem;line-height:1.1;color:var(--gold)}
+.cardbox{border:0;padding:1rem;background:var(--card);color:var(--ink);max-width:min(92vw,30rem)}.cardbox img{width:100%;display:block}.cardbox .row{display:flex;gap:.75rem;align-items:center;margin-top:.75rem;flex-wrap:wrap}.cardbox a{color:var(--gold)}.cardbox::backdrop{background:#000c}
+.rf{display:inline-block;flex:none;line-height:0;vertical-align:middle}.rf>span{display:block;padding:3px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--ring)}.rf .av{line-height:normal}
+.r-rookie{--ring:#7d8192}.r-brawler{--ring:linear-gradient(160deg,#eab08a,#8a5230)}.r-contender{--ring:linear-gradient(160deg,#fff,#7f93ad)}
+.r-veteran{--ring:linear-gradient(160deg,#fff0b8,#e5a526,#fff0b8);filter:drop-shadow(0 0 4px #e5b453)}.r-elite{--ring:linear-gradient(160deg,#c9fff2,#17b99b,#c9fff2);filter:drop-shadow(0 0 5px #3fd0b5)}
+.r-champion{--ring:linear-gradient(160deg,#ffd0d2,#f4333f,#ffd0d2);animation:glowred 1.6s ease-in-out infinite alternate}
+.r-legend{--ring:linear-gradient(120deg,#b06bff,#fff,#ff4fd8,#5cc8ff,#b06bff);animation:glowpurple 2s ease-in-out infinite alternate}.r-legend>span{background-size:300% 300%;animation:shift 2.5s linear infinite alternate}
+h1 .rf{margin-right:.6rem;font-size:1.5rem}
+@keyframes glowred{from{filter:drop-shadow(0 0 2px #f4585c)}to{filter:drop-shadow(0 0 9px #f4585c)}}
+@keyframes glowpurple{from{filter:drop-shadow(0 0 4px #b06bff)}to{filter:drop-shadow(0 0 11px #ff4fd8)}}
+@keyframes shift{from{background-position:0 0}to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.rf,.rf>span{animation:none!important}}
+.mmr b{white-space:nowrap}
+@media(max-width:600px){
+#ladder li:not(.empty),#page-ladder .head{grid-template-columns:1.1rem minmax(0,1fr) 4.1rem 2.9rem!important;gap:.3rem}
+#ladder li:not(.empty)>span:nth-child(4),#ladder li:not(.empty)>span:nth-child(5),#page-ladder .head>span:nth-child(4),#page-ladder .head>span:nth-child(5){display:none}
+#ladder .whoname{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:.5rem;row-gap:.1rem;align-items:center;justify-content:start}
+#ladder .whoname>:first-child{grid-column:1;grid-row:1/span 2}
+#ladder .whoname>strong{grid-column:2/-1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.1}
+#ladder .whoname>strong:not(:has(~.streak)){grid-row:1/span 2}
+#ladder .whoname .tag{display:none}
+#page-ladder .head{white-space:nowrap}
+#ladder .whoname>.streak{grid-column:2/-1;justify-self:start;margin:0;font-size:.85rem}
+#ladder .whoname>.streak.s3,#ladder .whoname>.streak.s4{font-size:1rem}
+}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -181,6 +207,7 @@ h1 .streak{font-size:.6em}
 <div id="podium"></div>
 <div class="head"><span>#</span><span>Player</span><span>MMR</span><span>KDA</span><span>Record</span><span>Win rate</span></div>
 <ul id="ladder"></ul>
+<div id="records" hidden></div>
 <div id="waiting" hidden><h2>Not played yet</h2><small id="waitcount"></small><div id="waitlist"></div></div>
 </div>
 <div id="page-stats" hidden>
@@ -240,7 +267,7 @@ h1 .streak{font-size:.6em}
   "Show up if you take a seat, play your lane and keep it friendly.":"Dacă ocupi un loc, apari la meci, joacă-ți lane-ul și păstrează atmosfera prietenoasă.",
   "Inhouse pe budget is a fan project using assets owned by Riot Games under the “Legal Jibber Jabber” policy. Riot Games does not endorse or sponsor it.":"Inhouse pe budget este un proiect de fani care folosește materiale deținute de Riot Games, conform politicii „Legal Jibber Jabber”. Riot Games nu îl susține și nu îl sponsorizează."};
   document.querySelectorAll("main p").forEach(p=>{const h=long[p.textContent.trim()];if(h)p.innerHTML=h});
-  const words={"Players in queue (organiser only)":"Jucători în coadă (doar organizatorul)","Not played yet":"Încă n-au jucat","Read stats from screenshot":"Citește statisticile din captură","Edit champions, items and KDA":"Modifică campionii, itemele și KDA","Someone else played…":"A jucat altcineva…","Download backup":"Descarcă backup","Backup downloaded.":"Backup descărcat.","Still connecting. Try again in a moment.":"Încă se conectează. Mai încearcă imediat.","Lanes this player can join":"Liniile pe care poate juca","A player needs at least one lane.":"Un jucător are nevoie de cel puțin o linie.","Game A":"Meciul A","Game B":"Meciul B","Both games are being played":"Se joacă ambele meciuri","The queue is full. The next game starts when one of them finishes.":"Coada e plină. Următorul meci începe când se termină unul.","You are already in a game.":"Ești deja într-un meci.","Player changed.":"Jucător schimbat.","Reading the screenshot…":"Se citește captura…","Stay":"Rămân","Your seat is yours for 25 more minutes.":"Locul rămâne al tău încă 25 de minute.","No games recorded yet.":"Niciun meci înregistrat încă.","Your team":"Echipa ta","After the game, one player from each team adds the end screen.":"După meci, câte un jucător din fiecare echipă adaugă ecranul de final.","Blue team: screenshot sent":"Echipa albastră: captură trimisă","Blue team: screenshot sent, says Victory":"Echipa albastră: captură trimisă, spune Victory","Blue team: screenshot sent, says Defeat":"Echipa albastră: captură trimisă, spune Defeat","Blue team: not everyone has accepted":"Echipa albastră: nu au acceptat toți","Blue team: waiting for screenshot":"Echipa albastră: se așteaptă captura","Red team: screenshot sent":"Echipa roșie: captură trimisă","Red team: screenshot sent, says Victory":"Echipa roșie: captură trimisă, spune Victory","Red team: screenshot sent, says Defeat":"Echipa roșie: captură trimisă, spune Defeat","Red team: not everyone has accepted":"Echipa roșie: nu au acceptat toți","Red team: waiting for screenshot":"Echipa roșie: se așteaptă captura","Record result (organiser only)":"Trece rezultatul (doar organizator)","Match found":"Meci găsit","In placement":"În plasament","5 games, then a rank and a place.":"5 meciuri, apoi un rank și un loc.","Most played":"Cele mai jucate","Best players":"Cei mai buni jucători","won":"victorii","game":"meci","games":"meciuri","Time is up.":"Timpul a expirat.","Match ready":"Meci pregătit","Accept":"Accept","Decline":"Refuz","Do you accept this game?":"Accepți meciul?","You accepted. Waiting for the others.":"Ai acceptat. Îi așteptăm pe ceilalți.","Did your team win?":"A câștigat echipa ta?","The two sides disagree, so the organiser decides.":"Cele două echipe nu sunt de acord, decide organizatorul.","Save details":"Salvează detaliile","Add champions, KDA and MVP":"Adaugă campioni, KDA și MVP","Undo last game":"Anulează ultimul meci","Game removed.":"Meci șters.","Play":"Joacă","Ladder":"Clasament","Stats":"Statistici","Apply":"Înscriere","Rules":"Reguli","Pick your role":"Alege-ți rolul","Ten players, two per lane, two even teams.":"Zece jucători, câte doi pe lane, două echipe egale.","Join":"Intră","Leave":"Ieși","Full":"Ocupat","Connecting…":"Se conectează…","Draw teams":"Trage echipele","Games":"Meciuri","Import games":"Importă meciuri","Import":"Importă","Find a player":"Caută un jucător","Everyone starts at 1500 MMR. Beating a stronger team earns more.":"Toți pornesc cu 1500 MMR. O victorie contra unei echipe mai puternice aduce mai mult.","Player":"Jucător","Record":"Scor","Win rate":"Victorii","Players":"Jucători","Tier list":"Tier list","All lanes":"Toate lane-urile","All":"Toate","Won":"Victorie","Lost":"Înfrângere","Back":"Înapoi","Continue":"Continuă","Send":"Trimite","Applications":"Înscrieri","Approve or revoke here.":"Aprobă sau revocă aici.","Joining":"Înscriere","The game":"Meciul","Accepting a match":"Acceptarea meciului","Screenshots":"Capturi de ecran","Ranks":"Rank-uri","Fair play":"Fair play",
+  const words={"Records":"Recorduri","Most kills in a game":"Cele mai multe kill-uri într-un meci","Most assists in a game":"Cele mai multe asisturi într-un meci","Most gold in a game":"Cel mai mult gold într-un meci","Longest win streak":"Cea mai lungă serie de victorii","Most MVPs":"Cele mai multe MVP-uri","Most games played":"Cele mai multe meciuri jucate","Share player card":"Distribuie cardul de jucător","Players in queue (organiser only)":"Jucători în coadă (doar organizatorul)","Not played yet":"Încă n-au jucat","Read stats from screenshot":"Citește statisticile din captură","Edit champions, items and KDA":"Modifică campionii, itemele și KDA","Someone else played…":"A jucat altcineva…","Download backup":"Descarcă backup","Backup downloaded.":"Backup descărcat.","Still connecting. Try again in a moment.":"Încă se conectează. Mai încearcă imediat.","Lanes this player can join":"Liniile pe care poate juca","A player needs at least one lane.":"Un jucător are nevoie de cel puțin o linie.","Game A":"Meciul A","Game B":"Meciul B","Both games are being played":"Se joacă ambele meciuri","The queue is full. The next game starts when one of them finishes.":"Coada e plină. Următorul meci începe când se termină unul.","You are already in a game.":"Ești deja într-un meci.","Player changed.":"Jucător schimbat.","Reading the screenshot…":"Se citește captura…","Stay":"Rămân","Your seat is yours for 25 more minutes.":"Locul rămâne al tău încă 25 de minute.","No games recorded yet.":"Niciun meci înregistrat încă.","Your team":"Echipa ta","After the game, one player from each team adds the end screen.":"După meci, câte un jucător din fiecare echipă adaugă ecranul de final.","Blue team: screenshot sent":"Echipa albastră: captură trimisă","Blue team: screenshot sent, says Victory":"Echipa albastră: captură trimisă, spune Victory","Blue team: screenshot sent, says Defeat":"Echipa albastră: captură trimisă, spune Defeat","Blue team: not everyone has accepted":"Echipa albastră: nu au acceptat toți","Blue team: waiting for screenshot":"Echipa albastră: se așteaptă captura","Red team: screenshot sent":"Echipa roșie: captură trimisă","Red team: screenshot sent, says Victory":"Echipa roșie: captură trimisă, spune Victory","Red team: screenshot sent, says Defeat":"Echipa roșie: captură trimisă, spune Defeat","Red team: not everyone has accepted":"Echipa roșie: nu au acceptat toți","Red team: waiting for screenshot":"Echipa roșie: se așteaptă captura","Record result (organiser only)":"Trece rezultatul (doar organizator)","Match found":"Meci găsit","In placement":"În plasament","5 games, then a rank and a place.":"5 meciuri, apoi un rank și un loc.","Most played":"Cele mai jucate","Best players":"Cei mai buni jucători","won":"victorii","game":"meci","games":"meciuri","Time is up.":"Timpul a expirat.","Match ready":"Meci pregătit","Accept":"Accept","Decline":"Refuz","Do you accept this game?":"Accepți meciul?","You accepted. Waiting for the others.":"Ai acceptat. Îi așteptăm pe ceilalți.","Did your team win?":"A câștigat echipa ta?","The two sides disagree, so the organiser decides.":"Cele două echipe nu sunt de acord, decide organizatorul.","Save details":"Salvează detaliile","Add champions, KDA and MVP":"Adaugă campioni, KDA și MVP","Undo last game":"Anulează ultimul meci","Game removed.":"Meci șters.","Play":"Joacă","Ladder":"Clasament","Stats":"Statistici","Apply":"Înscriere","Rules":"Reguli","Pick your role":"Alege-ți rolul","Ten players, two per lane, two even teams.":"Zece jucători, câte doi pe lane, două echipe egale.","Join":"Intră","Leave":"Ieși","Full":"Ocupat","Connecting…":"Se conectează…","Draw teams":"Trage echipele","Games":"Meciuri","Import games":"Importă meciuri","Import":"Importă","Find a player":"Caută un jucător","Everyone starts at 1500 MMR. Beating a stronger team earns more.":"Toți pornesc cu 1500 MMR. O victorie contra unei echipe mai puternice aduce mai mult.","Player":"Jucător","Record":"Scor","Win rate":"Victorii","Players":"Jucători","Tier list":"Tier list","All lanes":"Toate lane-urile","All":"Toate","Won":"Victorie","Lost":"Înfrângere","Back":"Înapoi","Continue":"Continuă","Send":"Trimite","Applications":"Înscrieri","Approve or revoke here.":"Aprobă sau revocă aici.","Joining":"Înscriere","The game":"Meciul","Accepting a match":"Acceptarea meciului","Screenshots":"Capturi de ecran","Ranks":"Rank-uri","Fair play":"Fair play",
   "Sign out":"Deconectare","Sign in with Discord":"Conectează-te cu Discord","Sign in with Google":"Conectează-te cu Google","Not saved. You may not have permission, so ask the organiser.":"Nu s-a salvat. Poate nu ai permisiune, întreabă organizatorul.","No games yet.":"Niciun meci încă.","Remove":"Scoate","Removed.":"Scos.","Red team":"Echipa roșie","Blue team":"Echipa albastră","Red":"Roșu","Blue":"Albastru","Red won":"A câștigat Roșu","Blue won":"A câștigat Albastru","Result saved.":"Rezultat salvat.","Skip the checks and record the result anyway":"Sari peste verificări și trece rezultatul oricum","Record a winner to start the ladder.":"Trece un câștigător ca să pornească clasamentul.","Before the result":"Înainte de rezultat","Everyone accepted":"Toți au acceptat","No screenshot yet":"Nicio captură încă","No screenshot yet.":"Nicio captură încă.","I'm playing":"Joc","Accepted.":"Acceptat.","Add your team's screenshot:":"Adaugă captura echipei tale:","Uploading…":"Se încarcă…","The screenshot did not upload. Try again.":"Captura nu s-a încărcat. Încearcă din nou.","Screenshot added.":"Captură adăugată.","View screenshot":"Vezi captura","Reject":"Respinge","Screenshot removed.":"Captură ștearsă.","Add item":"Adaugă item","Played by":"Jucat de","Name added.":"Nume adăugat.","Revoke":"Revocă","Approve":"Aprobă","That Riot ID is already approved.":"Acest Riot ID e deja aprobat.","Approval removed.":"Aprobare retrasă.","Approved.":"Aprobat.","← Back to ladder":"← Înapoi la clasament","No games recorded for this player yet.":"Acest jucător nu are meciuri încă.","Top champions":"Campioni preferați","None recorded yet.":"Nimic înregistrat încă.","Last 10":"Ultimele 10","No champion":"Fără campion","MMR over recent games":"MMR în ultimele meciuri","Nothing yet.":"Nimic încă.","Best with":"Cel mai bine cu","Worst with":"Cel mai rău cu","won and lost together":"victorii și înfrângeri împreună","won and lost against them":"victorii și înfrângeri contra lor","Nemesis":"Nemesis","Remove screenshot":"Șterge captura","Could not remove it.":"Nu s-a putut șterge.","End of game screenshot":"Captura de final","Add the end of game screenshot:":"Adaugă captura de final:","Not uploaded. Someone may have added one already, so refresh.":"Nu s-a încărcat. Poate a adăugat altcineva una, dă refresh.","● Live":"● În desfășurare","Now":"Acum","Just now":"Chiar acum","Red side":"Partea roșie","Blue side":"Partea albastră","Still loading, try again.":"Încă se încarcă, încearcă din nou.","Could not import. Paste the whole text, and check you are the organiser.":"Nu s-a putut importa. Lipește tot textul și verifică dacă ești organizator.","No games recorded":"Niciun meci înregistrat","You left your seat.":"Ai renunțat la loc.","Apply to play. If you already applied, wait for approval.":"Înscrie-te ca să joci. Dacă te-ai înscris deja, așteaptă aprobarea.","Teams drawn.":"Echipele au fost trase.","Sign in to register.":"Conectează-te ca să te înscrii.","Could not load. Refresh the page.":"Nu s-a putut încărca. Dă refresh.","What is your Riot ID?":"Care e Riot ID-ul tău?","Name#TAG, exactly as it shows in game.":"Nume#TAG, exact cum apare în joc.","What is your rank?":"Ce rank ai?","Pick your current Wild Rift rank.":"Alege rank-ul tău actual din Wild Rift.","What is your main lane?":"Care e lane-ul tău principal?","Pick one.":"Alege unul.","What is your second lane?":"Care e al doilea lane?","What is your third lane?":"Care e al treilea lane?","You can only join your three lanes.":"Poți juca doar pe cele trei lane-uri ale tale.","Not your lane":"Nu e lane-ul tău","Seated players (organiser only)":"Jucători înscriși (doar organizatorul)","Approve new lanes":"Aprobă noile lane-uri","Lanes approved.":"Lane-uri aprobate.","Saved.":"Salvat.","It has to be different from your main lane.":"Trebuie să fie diferit de cel principal.","Pick or type an answer first.":"Alege sau scrie un răspuns mai întâi.","Add your # and tag, like Name#TAG.":"Adaugă # și tag-ul, ca Nume#TAG.","Sign in to apply.":"Conectează-te ca să te înscrii.","Application sent. Wait for the organiser to approve you.":"Înscriere trimisă. Așteaptă aprobarea organizatorului.","Not sent. Ask the organiser to check your access.":"Nu s-a trimis. Cere organizatorului să-ți verifice accesul.","Game text to import":"Textul meciurilor de importat"};
   // sentences with names or numbers in them
   const rules=[[/^Games with (.+)$/,"Meciuri cu $1"],[/^Show all games$/,"Arată toate meciurile"],[/^(\d+) games to go$/,"Încă $1 meciuri"],[/^(\d+) players?, all at 1500 MMR\.$/,"$1 jucători, toți la 1500 MMR."],[/^Filled in (\d+) of 10 players\. Check them, then save\.$/,"Am completat $1 din 10 jucători. Verifică, apoi salvează."],[/^Could not read it: /,"Nu s-a putut citi: "],[/^Your seat runs out in (\d+) min\.$/,"Locul tău expiră în $1 min."],[/ \(wants new lanes, has (.*)\)$/," (vrea lane-uri noi, are $1)"],[/ \(approved\)$/," (aprobat)"],[/ \(waiting\)$/," (în așteptare)"],[/^(\d+) of (\d+) placement games played$/,"$1 din $2 meciuri de plasament jucate"],[/^#(\d+) of (\d+)/,"#$1 din $2"],[/^(\d+) of 10 seated/,"$1 din 10 locuri ocupate"],[/ · needs (.*) and /," · lipsesc $1 și "],[/ · needs /," · lipsește "],[/^(\d+) of 10 accepted\. Teams are drawn when all ten accept\.$/,"$1 din 10 au acceptat. Echipele se fac când acceptă toți zece."],[/^Screenshot sent by (.+), who says (Victory|Defeat)\.$/,"Captură trimisă de $1, care spune $2."],[/^Match ready · (\d+)s$/,"Meci pregătit · $1s"],[/^(\d+) of (\d+) won$/,"$1 din $2 câștigate"],[/^Most played: /,"Cele mai jucate: "],[/^(\d+) placed · (\d+) in placement$/,"$1 plasați · $2 în plasament"],[/ · Placement (\d+) of (\d+)$/," · Plasament $1 din $2"],[/^Placement (\d+) of (\d+)$/,"Plasament $1 din $2"],[/^No one has finished (\d+) placement games yet\.$/,"Nimeni nu a terminat încă cele $1 meciuri de plasament."],[/^(\d+) to (\d+)/,"$1 la $2"],[/^Not your lane · /,"Nu e lane-ul tău · "],[/ · Full$/," · Ocupat"],[/(\d) seats? free$/,(m,n)=>n==="1"?"1 loc liber":n+" locuri libere"],[/^Playing as /,"Joci ca "],[/^(\d+) ranked$/,"$1 clasați"],[/^(\d+) of 10 accepted\..*$/,"$1 din 10 au acceptat. Apoi fiecare echipă adaugă o captură de final."],[/^Waiting for /,"Îl așteptăm pe "],[/^Screenshot sent by (.*)\. Victory or Defeat in it is from the (Blue|Red) side\.$/,(m,n,s)=>"Captură trimisă de "+n+". Victory sau Defeat din ea e din partea echipei "+(s==="Blue"?"albastre":"roșii")+"."],[/^(Blue|Red) screenshot(, sent by (.*))?$/,(m,s,x,n)=>"Captura "+(s==="Blue"?"albastrului":"roșului")+(n?", trimisă de "+n:"")],[/^No (Blue|Red) screenshot\.$/,(m,s)=>"Nicio captură de la "+(s==="Blue"?"albastru":"roșu")+"."],[/^Screenshot chosen: /,"Captură aleasă: "],[/^Game (\d+)$/,"Meciul $1"],[/^(Blue|Red) (\d+)$/,(m,s,n)=>(s==="Blue"?"Albastru ":"Roșu ")+n],[/^(\d+) min ago$/,"acum $1 min"],[/^(\d+) h ago$/,"acum $1 h"],[/^(Won|Lost)( · .*k) gold$/,(m,w,g)=>(w==="Won"?"Victorie":"Înfrângere")+g+" gold"],[/^Question (\d) of (\d)$/,"Întrebarea $1 din $2"],[/^You are in (.*)/,"Ești pe $1"],[/ average$/," în medie"],[/(\d+)% won, /,"$1% victorii, "],[/(\d+) games?\b/,(m,n)=>n+(n==="1"?" meci":" meciuri")],[/ (\d+) of (\d+) won$/," $1 din $2 câștigate"],[/(\d+) won, (\d+) lost/,"$1 câștigate, $2 pierdute"],[/^The last /,"Ultimele "],[/^No champions recorded(?: for (\w+))? yet\.$/,(m,l)=>"Niciun campion înregistrat"+(l?" pentru "+l:"")+" încă."],[/(\d+) games? imported\./,"$1 meciuri importate."],[/^Remove /,"Scoate "],[/ add item$/," adaugă item"],[/^Join (\w+)$/,"Intră pe $1"]];
@@ -393,14 +420,15 @@ function render(){
     const label=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=skipChecks;c.onchange=()=>{skipChecks=c.checked;render()};
     label.style.cssText="grid-column:1/-1;flex-basis:100%";label.append(c," Skip the checks and record the result anyway");$("out").append(label)}
   const ids=Object.keys(game.record).sort((a,b)=>rating(b)-rating(a));
-  stats();profile();notPlayed();
+  stats();profile();notPlayed();records();
   const ranked=ids.filter(id=>placed(rec(id))),others=ids.filter(id=>!placed(rec(id)));
   $("placed").textContent=ranked.length+" placed · "+others.length+" in placement";
   $("podium").replaceChildren(...[1,0,2].filter(n=>ranked[n]).map(n=>{const r=rec(ranked[n]),d=el("div","");d.className="p"+(n+1);const pic=el("i",""),src=window.champSrc&&window.champSrc(face(r));if(src){const img=document.createElement("img");img.src=src;img.alt="";pic.append(img)}else pic.textContent=[...r.name][0].toUpperCase();d.append(pic,el("small",n+1),el("b",r.name),el("small",(rating(ranked[n]))+" MMR"));return d}));
   const ladderRow=(id,place)=>{
     const r=rec(id),li=el("li",""),who=el("span",""),sum=[0,0,0,0,0,0];li.dataset.name=r.name.toLowerCase();
     Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>sum[q]+=n));
-    who.className="whoname";who.append(avatar(r),el("strong",r.name),...flame(r));
+    who.className="whoname";const [short,tag]=r.name.split("#"),label=el("strong",short);if(tag!==undefined){const h=el("span","#"+tag);h.className="tag";label.append(h)}
+    who.append(avatar(r),label,...flame(r));
     const lane=Object.entries(r.by||{}).sort((a,b)=>b[1][1]-a[1][1])[0]?.[0];
     if(lane){const i=icon(lane);i.setAttribute("aria-label",lane);i.removeAttribute("aria-hidden");i.style.cssText="width:18px;height:18px;flex:none";who.append(i)}
     let last;
@@ -628,12 +656,12 @@ function profile(){
   const avg=n=>(n/(g||1)).toFixed(1);
   const champs=Object.entries(r.c||{}).map(([name,lanes])=>{const v=Object.values(lanes);return{name,w:v.reduce((s,x)=>s+x[0],0),g:v.reduce((s,x)=>s+x[1],0)}}).sort((x,y)=>y.g-x.g||y.w-x.w).slice(0,3);
   const tiles=list=>{const row=el("div","");row.className="tiles";row.append(...list.map(([top,bottom,cls])=>{const d=el("div",""),b=el("strong",top);if(cls)b.className=cls;d.append(b,el("small",bottom));return d}));return row};
-  const h=el("h1",r.name);h.style.overflowWrap="anywhere";h.append(...flame(r));
+  const h=el("h1",r.name);h.style.overflowWrap="anywhere";h.prepend(avatar(r));h.append(...flame(r));
   const top=el("div","");top.className="hero";top.append(h,
     el("h2",placed(r)?rating(id)+" MMR · "+rank(rating(id)):"Placement "+games+" of "+PLACEMENT),
     el("p",(placed(r)?"#"+(ids.filter(i=>placed(rec(i))).indexOf(id)+1)+" of "+ids.filter(i=>placed(rec(i))).length+" · ":"")+r.w+" won, "+r.l+" lost, "+Math.round(100*r.w/(games||1))+"% · "+mvps+" MVP"));
   hero(top,r);
-  box.replaceChildren(back,top,...whoIs(id),...laneEditor(id),
+  box.replaceChildren(back,top,shareButton(id),...whoIs(id),...laneEditor(id),
     el("h2",((k+a)/(d||1)).toFixed(1)+" KDA"),el("p",avg(k)+" / "+avg(d)+" / "+avg(a)+" average"),
     el("h2","Most played"),champs.length?((row)=>{[...row.children].forEach((t,i)=>{const show=()=>{histChamp=champs[i].name;histOpen=true;profile();document.getElementById("hist")?.scrollIntoView({behavior:"smooth"})};
       t.tabIndex=0;t.setAttribute("role","button");t.style.cursor="pointer";t.onclick=show;t.onkeydown=e=>{if(e.key==="Enter")show()}});return row})(tiles(champs.map(c=>[c.name,Math.round(100*c.w/c.g)+"% · "+c.g+(c.g===1?" game":" games")]))):el("p","None recorded yet."),
@@ -644,6 +672,59 @@ function profile(){
 function flame(r){let n=0;for(const g of r.last||[]){if(!g[1])break;n++}
   if(n<2)return[];const f=el("span",""),fire=el("i","🔥"),t=n>=7?4:n>=5?3:n>=3?2:1;f.className="streak s"+t;f.title=n+" wins in a row";fire.setAttribute("aria-hidden","true");
   f.append(fire,el("b",n+((r.last.length===10&&n===10)?"+":"")));return[f]}
+// all-time bests, worked out from the saved games; whoever got there first keeps a tie
+function records(){
+  const box=$("records"),games=[...(game.games||[])].reverse(),best={},run={},mvps={},played={};
+  const beat=(key,v,id,note)=>{if(v>0&&v>(best[key]?.v||0))best[key]={v,id,note}};
+  games.forEach(g=>g.teams.forEach((t,side)=>t.list.forEach(x=>{
+    const note=[x.c,"game "+g.no].filter(Boolean).join(" · ");
+    beat("Most kills in a game",+x.k,x.id,note);beat("Most assists in a game",+x.a,x.id,note);beat("Most gold in a game",+x.gold,x.id,note);
+    run[x.id]=g.win===side?(run[x.id]||0)+1:0;beat("Longest win streak",run[x.id],x.id,"wins in a row");
+    if(x.mvp){mvps[x.id]=(mvps[x.id]||0)+1;beat("Most MVPs",mvps[x.id],x.id,"MVPs")}
+    played[x.id]=(played[x.id]||0)+1;beat("Most games played",played[x.id],x.id,"games");
+  })));
+  const names=["Most kills in a game","Most assists in a game","Most gold in a game","Longest win streak","Most MVPs","Most games played"];
+  const cards=names.filter(n=>best[n]&&game.record[best[n].id]).map(n=>{const b=best[n],a=el("a","");a.href="#player="+encodeURIComponent(b.id);
+    a.append(el("small",n),el("b",b.v.toLocaleString("en-GB")),el("strong",game.record[b.id].name.split("#")[0]),el("small",b.note));return a});
+  box.hidden=!cards.length;const grid=el("div","");grid.className="records";grid.append(...cards);box.replaceChildren(el("h2","Records"),grid);
+}
+// a square picture of one player's numbers, to post in Discord
+async function playerCard(id){
+  const r=game.record[id],c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=1080;
+  const t=[0,0,0,0,0,0];Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>t[q]+=n));
+  const [,n,k,d,a,mvps]=t,games=r.w+r.l;let streak=0;for(const x of r.last||[]){if(!x[1])break;streak++}
+  const bg=g.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,"#1a2040");bg.addColorStop(1,"#090b12");g.fillStyle=bg;g.fillRect(0,0,1080,1080);
+  g.strokeStyle=placed(r)?{Rookie:"#9a9eae",Brawler:"#d08c5c",Contender:"#cfe0f5",Veteran:"#ffcf5c",Elite:"#3fe0c0",Champion:"#ff5a60",Legend:"#b978ff"}[rank(rating(id))]:"#d9b45b";g.lineWidth=placed(r)?16:8;g.strokeRect(30,30,1020,1020);g.textAlign="center";
+  const text=(s,x,y,size,colour,bold)=>{g.fillStyle=colour||"#f2f2f2";let z=size;do{g.font=(bold?"bold ":"")+z+"px system-ui,sans-serif";z-=4}while(g.measureText(s).width>960&&z>20);g.fillText(s,x,y)};
+  text("INHOUSE PE BUDGET",540,130,44,"#d9b45b",true);
+  text(r.name.split("#")[0],540,280,120,null,true);
+  text(placed(r)?rank(rating(id))+" · "+rating(id)+" MMR":"Placement "+games+" of "+PLACEMENT,540,370,56,"#d9b45b");
+  if(streak>1)text("🔥 "+streak+" wins in a row",540,450,48,"#ff8a4d",true);
+  [[r.w+"–"+r.l,"Record"],[Math.round(100*r.w/(games||1))+"%","Win rate"],[((k+a)/(d||1)).toFixed(1),"KDA"],[String(mvps),"MVP"]].forEach(([v,label],i)=>{const x=165+250*i;text(v,x,590,76,null,true);text(label,x,645,34,"#8b93b8")});
+  const champs=Object.entries(r.c||{}).map(([name,lanes])=>[name,Object.values(lanes).reduce((s,v)=>s+v[1],0)]).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  if(champs.length){
+    text("Most played",540,740,34,"#8b93b8");
+    // a picture that will not load is left out, so the card can still be saved
+    const pics=await Promise.all(champs.map(([name])=>new Promise(done=>{const src=window.champSrc&&window.champSrc(name);if(!src)return done();const i=new Image();i.crossOrigin="anonymous";i.onload=()=>done(i);i.onerror=()=>done();setTimeout(done,3000);i.src=src})));
+    champs.forEach(([name,count],i)=>{const x=540+(i-(champs.length-1)/2)*300;if(pics[i])g.drawImage(pics[i],x-75,775,150,150);else text(name,x,860,40,null,true);
+      text((pics[i]?name+" · ":"")+count+(count===1?" game":" games"),x,965,30)});
+  }
+  text(location.host,540,1025,30,"#8b93b8");
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/png"));
+}
+function shareButton(id){
+  const btn=el("button","Share player card");btn.type="button";
+  btn.onclick=async()=>{btn.disabled=true;
+    try{
+      const blob=await playerCard(id),url=URL.createObjectURL(blob),name="inhouse "+game.record[id].name.split("#")[0]+".png",file=new File([blob],name,{type:"image/png"});
+      const d=document.createElement("dialog"),img=document.createElement("img"),row=el("div",""),save=el("a","Save picture"),close=el("button","Close");
+      d.className="cardbox";img.src=url;img.alt="Player card";row.className="row";save.href=url;save.download=name;close.type="button";close.onclick=()=>d.close();
+      if(navigator.canShare?.({files:[file]})){const send=el("button","Share");send.type="button";send.onclick=()=>navigator.share({files:[file]}).catch(()=>{});row.append(send)}
+      row.append(save,close);d.append(img,row);d.onclose=()=>{d.remove();URL.revokeObjectURL(url)};document.body.append(d);d.showModal();
+    }catch{btn.textContent="Could not make the card"}
+    btn.disabled=false};
+  return btn;
+}
 let histOpen=false,openGames=new Set(),histChamp="",histWho="";
 // organiser only: the full Riot ID and the Discord name
 const discords=new Map();
@@ -1011,7 +1092,12 @@ function avatar(r){
   if(src){a.src=src;a.alt="";
     // then swap in the player's own skin, the same one as on their page
     window.skinArt&&window.skinArt(champ,hash(r.name)).then(url=>{if(!url)return;const tile=url.replace("/splash/","/tiles/"),probe=new Image();probe.onload=()=>a.src=tile;probe.src=tile})}
-  return a;
+  return framed(a,r);
+}
+// a border in the player's rank colour; none until placement is finished
+function framed(pic,r){
+  if(!placed({w:r.w||0,l:r.l||0}))return pic;
+  const name=rank(r.mmr??Math.round(1500+20*(r.w-r.l))),outer=el("span",""),ring=el("span","");outer.className="rf r-"+name.toLowerCase();outer.title=name;ring.append(pic);outer.append(ring);return outer;
 }
 async function hero(box,r){
   if(!r){box.dataset.art="";box.style.backgroundImage="";box.classList.remove("art");return}
