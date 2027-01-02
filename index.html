@@ -236,6 +236,8 @@ nav a[target]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.or
 .lanechip[aria-pressed=true]{opacity:1;border-color:var(--gold);background:#e5b45326;color:var(--gold)}
 h1 .tag{opacity:.55;font-size:.6em}
 @media(max-width:600px){#page-player h1 .tag{display:none}}
+@media(max-width:600px){html,body,main{overflow-x:clip}body{touch-action:pan-y pinch-zoom}}
+.swiped [id^="page-"]{animation:none!important}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -1482,20 +1484,36 @@ ask();
 })().catch(()=>{});
 </script>
 <script>
-// on phones, swipe left or right to move along the menu
-(()=>{let x=0,y=0,t=0,go=false;
+// on phones, swipe left or right to move along the menu: the page follows your finger
+(()=>{let x=0,y=0,t=0,dx=0,page=null,drag=false,busy=false,target=null;
+  const ease="cubic-bezier(.22,.8,.3,1)",still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const current=()=>[...document.querySelectorAll('[id^="page-"]')].find(n=>!n.hidden);
   const sideways=n=>{for(;n&&n!==document.body;n=n.parentElement){if(n.matches("input,textarea,select,dialog,nav,.mmrgraph"))return true;
     if(n.scrollWidth>n.clientWidth+5&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
-  addEventListener("touchstart",e=>{const p=e.touches[0];go=e.touches.length===1&&innerWidth<=600&&!sideways(e.target);x=p.clientX;y=p.clientY;t=Date.now()},{passive:true});
-  addEventListener("touchend",e=>{if(!go)return;go=false;const p=e.changedTouches[0],dx=p.clientX-x,dy=p.clientY-y;
-    if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy)||Date.now()-t>600||String(getSelection()))return;
-    const pages=[...document.querySelectorAll("nav a")].filter(a=>a.hash&&getComputedStyle(a).display!=="none").map(a=>a.hash);
+  // where a swipe would lead: left goes on along the menu, right goes back
+  const to=d=>{const pages=[...document.querySelectorAll("nav a")].filter(a=>a.hash&&getComputedStyle(a).display!=="none").map(a=>a.hash);
     let at=pages.indexOf(location.hash||"#play");
-    if(at<0){if(location.hash.startsWith("#player=")){if(dx>0)location.hash="#ladder";return}at=0}
-    const next=pages[at+(dx<0?1:-1)];if(!next)return;
-    location.hash=next;scrollTo(0,0);
-    setTimeout(()=>{const now=[...document.querySelectorAll('[id^="page-"]')].find(n=>!n.hidden);
-      if(now&&!matchMedia("(prefers-reduced-motion: reduce)").matches)now.animate([{transform:"translateX("+(dx<0?40:-40)+"px)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"})})
+    if(at<0){if(location.hash.startsWith("#player="))return d>0?"#ladder":null;at=0}
+    return pages[at+(d<0?1:-1)]||null};
+  const move=(n,from,end,ms)=>n.animate([from,end],{duration:still()?1:ms,easing:ease});
+  const back=()=>{if(!page)return;const n=page,was=n.style.transform||"none";n.style.transform="";n.style.opacity="";if(drag)move(n,{transform:was},{transform:"none"},220);drag=false;page=null};
+  addEventListener("touchstart",e=>{if(busy)return;const p=e.touches[0];dx=0;drag=false;
+    page=e.touches.length===1&&innerWidth<=600&&!sideways(e.target)?current():null;x=p.clientX;y=p.clientY;t=Date.now()},{passive:true});
+  addEventListener("touchmove",e=>{if(!page)return;if(e.touches.length>1)return back();const p=e.touches[0],mx=p.clientX-x,my=p.clientY-y;
+    if(!drag){if(Math.abs(mx)<10&&Math.abs(my)<10)return;if(Math.abs(mx)<1.3*Math.abs(my)){page=null;return}drag=true}
+    dx=mx;target=to(dx);const shift=target?dx:dx/5;
+    page.style.transform="translateX("+shift+"px)";page.style.opacity=String(1-Math.min(.5,Math.abs(shift)/innerWidth*.6))},{passive:true});
+  addEventListener("touchcancel",back,{passive:true});
+  addEventListener("touchend",()=>{if(!page||!drag){page=null;return}
+    const speed=Math.abs(dx)/Math.max(1,Date.now()-t);
+    if(!target||!(Math.abs(dx)>innerWidth*.25||speed>.4&&Math.abs(dx)>35))return back();
+    const old=page,next=target,side=dx<0?-1:1;page=null;drag=false;busy=true;
+    const out=move(old,{transform:old.style.transform,opacity:old.style.opacity},{transform:"translateX("+side*innerWidth*.6+"px)",opacity:0},130);
+    old.style.opacity="0";
+    out.onfinish=out.oncancel=()=>{document.documentElement.classList.add("swiped");location.hash=next;scrollTo(0,0);
+      setTimeout(()=>{old.style.transform="";old.style.opacity="";const now=current();busy=false;
+        if(now)move(now,{transform:"translateX("+-side*innerWidth*.35+"px)",opacity:0},{transform:"none",opacity:1},260);
+        setTimeout(()=>document.documentElement.classList.remove("swiped"),320)})}
   },{passive:true});
 })();
 </script>
