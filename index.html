@@ -1481,3 +1481,21 @@ ask();
   new MutationObserver(fill).observe(list,{childList:true});fill();
 })().catch(()=>{});
 </script>
+<script>
+// on phones, swipe left or right to move along the menu
+(()=>{let x=0,y=0,t=0,go=false;
+  const sideways=n=>{for(;n&&n!==document.body;n=n.parentElement){if(n.matches("input,textarea,select,dialog,nav,.mmrgraph"))return true;
+    if(n.scrollWidth>n.clientWidth+5&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
+  addEventListener("touchstart",e=>{const p=e.touches[0];go=e.touches.length===1&&innerWidth<=600&&!sideways(e.target);x=p.clientX;y=p.clientY;t=Date.now()},{passive:true});
+  addEventListener("touchend",e=>{if(!go)return;go=false;const p=e.changedTouches[0],dx=p.clientX-x,dy=p.clientY-y;
+    if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy)||Date.now()-t>600||String(getSelection()))return;
+    const pages=[...document.querySelectorAll("nav a")].filter(a=>a.hash&&getComputedStyle(a).display!=="none").map(a=>a.hash);
+    let at=pages.indexOf(location.hash||"#play");
+    if(at<0){if(location.hash.startsWith("#player=")){if(dx<0)location.hash="#ladder";return}at=0}
+    const next=pages[at+(dx>0?1:-1)];if(!next)return;
+    location.hash=next;scrollTo(0,0);
+    setTimeout(()=>{const now=[...document.querySelectorAll('[id^="page-"]')].find(n=>!n.hidden);
+      if(now&&!matchMedia("(prefers-reduced-motion: reduce)").matches)now.animate([{transform:"translateX("+(dx>0?40:-40)+"px)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"})})
+  },{passive:true});
+})();
+</script>
