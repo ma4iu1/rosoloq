@@ -224,6 +224,18 @@ nav a[target]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.or
 }
 .phoneonly{display:none}nav.member:not(.org) a[href="#apply"]{display:none}
 @media(max-width:600px){nav #mine{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021a8%207%200%200%201%2016%200%27/%3E%3C/svg%3E")}nav #mine[hidden]{display:none}nav.member #signout{display:none}.phoneonly{display:inline-block;margin-left:.5rem}}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:34rem;margin:.9rem 0}.actions:empty{display:none}
+.actions .act{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.2rem;margin:0;border:1px solid #e5b45366;border-radius:.7rem;background:#141927;color:var(--ink)}
+.actions .act::before{content:"";width:20px;height:20px;flex:none;background:var(--gold);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.actions .share{grid-column:1/-1;border:0;background:linear-gradient(100deg,#f6d58a,#e5b453 55%,#c98f2e);color:#14110a;box-shadow:0 4px 18px #e5b45344}.actions .share::before{background:#14110a}
+.actions .out{grid-column:1/-1;border:0;background:none;min-height:2.4rem;color:#ff8a90;font-size:.95rem}.actions .out::before{background:#ff8a90}
+@media(min-width:601px){.actions .out{display:none}}
+.share{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2012v8h16v-8M12%2015V3M8%207l4-4%204%204%27/%3E%3C/svg%3E")}.skin{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l2.5%205.5L20%209l-4%204%201%206-5-3-5%203%201-6-4-4%205.5-.5z%27/%3E%3C/svg%3E")}
+.swap{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h13l-3-3M20%2017H7l3%203%27/%3E%3C/svg%3E")}.out{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%204H5v16h5M15%208l4%204-4%204M19%2012H9%27/%3E%3C/svg%3E")}
+.lanechip{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;border:1px solid var(--line);background:#141927;color:var(--ink);opacity:.5;padding:.4rem .8rem}.lanechip .ri{width:18px;height:18px;margin:0!important}
+.lanechip[aria-pressed=true]{opacity:1;border-color:var(--gold);background:#e5b45326;color:var(--gold)}
+h1 .tag{opacity:.55;font-size:.6em}
+@media(max-width:600px){#page-player h1 .tag{display:none}}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -462,13 +474,15 @@ function myLink(){
   if(a){a.hidden=!on;if(on){a.href="#player="+encodeURIComponent(me);a.toggleAttribute("aria-current",location.hash===a.hash)}}
   document.querySelector("nav").classList.toggle("member",on);document.querySelector("nav").classList.toggle("org",owner);
 }
+// the buttons on a player page, each with its own look
+const actions=(...list)=>{const d=el("div","");d.className="actions";d.append(...list.filter(Boolean));return d};
 function lanesButton(id){
   if(id!==me||!approved[me])return"";
-  const b=el("button","Change my lanes");b.type="button";b.onclick=()=>{location.hash="#apply"};return b;
+  const b=el("button","Change my lanes");b.className="act swap";b.type="button";b.onclick=()=>{location.hash="#apply"};return b;
 }
 function signOutButton(id){
   if(id!==me||!approved[me]||!$("signout"))return"";
-  const b=el("button","Sign out");b.type="button";b.className="phoneonly";b.onclick=()=>$("signout").click();return b;
+  const b=el("button","Sign out");b.type="button";b.className="act out phoneonly";b.onclick=()=>$("signout").click();return b;
 }
 function render(){
   myLink();
@@ -755,18 +769,18 @@ function profile(){
   const back=el("a","← Back to ladder");back.href="#ladder";back.style.color="var(--gold)";
   if(!r){const h=el("h1",(approved[id]?.name||"").split("#")[0]),line=el("div",""),pips=el("span","");h.className="bigname";const top=el("div","");top.className="hero";top.append(h);if(approved[id]){const lane=approved[id].lanes?.[0];hero(top,{name:approved[id].name,by:lane?{[lane]:[0,1]}:{}})}line.className="startmmr";pips.className="startpips";
     for(let n=0;n<PLACEMENT;n++)pips.append(el("i",""));line.append(el("b","1500"),pips,el("small",PLACEMENT+" games to go"));
-    return box.replaceChildren(back,top,skinButton(id),lanesButton(id),signOutButton(id),...(approved[id]?[line]:[]),...whoIs(id),...laneEditor(id),el("p","No games recorded for this player yet."))}
+    return box.replaceChildren(back,top,actions(skinButton(id),lanesButton(id),signOutButton(id)),...(approved[id]?[line]:[]),...whoIs(id),...laneEditor(id),el("p","No games recorded for this player yet."))}
   const t=[0,0,0,0,0,0];Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>t[q]+=n));
   const [,g,k,d,a,mvps]=t,games=r.w+r.l,ids=Object.keys(game.record).sort((x,y)=>rating(y)-rating(x));
   const avg=n=>(n/(g||1)).toFixed(1);
   const champs=Object.entries(r.c||{}).map(([name,lanes])=>{const v=Object.values(lanes);return{name,w:v.reduce((s,x)=>s+x[0],0),g:v.reduce((s,x)=>s+x[1],0)}}).sort((x,y)=>y.g-x.g||y.w-x.w).slice(0,3);
   const tiles=list=>{const row=el("div","");row.className="tiles";row.append(...list.map(([top,bottom,cls])=>{const d=el("div",""),b=el("strong",top);if(cls)b.className=cls;d.append(b,el("small",bottom));return d}));return row};
-  const h=el("h1",r.name);h.style.overflowWrap="anywhere";h.prepend(avatar(r));h.append(...flame(r));
+  const [short,tag]=r.name.split("#"),h=el("h1",short);h.style.overflowWrap="anywhere";if(tag!==undefined){const x=el("span","#"+tag);x.className="tag";h.append(x)}h.prepend(avatar(r));h.append(...flame(r));
   const top=el("div","");top.className="hero";top.append(h,
     el("h2",placed(r)?rating(id)+" MMR · "+rank(rating(id)):"Placement "+games+" of "+PLACEMENT),
     el("p",(placed(r)?"#"+(ids.filter(i=>placed(rec(i))).indexOf(id)+1)+" of "+ids.filter(i=>placed(rec(i))).length+" · ":"")+r.w+" won, "+r.l+" lost, "+Math.round(100*r.w/(games||1))+"% · "+mvps+" MVP"));
   hero(top,r);
-  box.replaceChildren(back,top,shareButton(id),skinButton(id),lanesButton(id),signOutButton(id),...whoIs(id),...laneEditor(id),
+  box.replaceChildren(back,top,actions(shareButton(id),skinButton(id),lanesButton(id),signOutButton(id)),...whoIs(id),...laneEditor(id),
     el("h2",((k+a)/(d||1)).toFixed(1)+" KDA"),el("p",avg(k)+" / "+avg(d)+" / "+avg(a)+" average"),
     el("h2","Most played"),champs.length?((row)=>{[...row.children].forEach((t,i)=>{const show=()=>{histChamp=champs[i].name;histOpen=true;profile();document.getElementById("hist")?.scrollIntoView({behavior:"smooth"})};
       t.tabIndex=0;t.setAttribute("role","button");t.style.cursor="pointer";t.onclick=show;t.onkeydown=e=>{if(e.key==="Enter")show()}});return row})(tiles(champs.map(c=>[c.name,Math.round(100*c.w/c.g)+"% · "+c.g+(c.g===1?" game":" games")]))):el("p","None recorded yet."),
@@ -832,7 +846,7 @@ async function playerCard(id){
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/png"));
 }
 function shareButton(id){
-  const btn=el("button","Share player card");btn.type="button";
+  const btn=el("button","Share player card");btn.className="act share";btn.type="button";
   btn.onclick=async()=>{btn.disabled=true;
     try{
       const blob=await playerCard(id),url=URL.createObjectURL(blob),name="inhouse "+game.record[id].name.split("#")[0]+".png",file=new File([blob],name,{type:"image/png"});
@@ -847,7 +861,7 @@ function shareButton(id){
 // players change the skin on their own profile, nobody else's
 function skinButton(id){
   if(id!==me||!approved[me])return"";
-  const btn=el("button","Change skin");btn.type="button";
+  const btn=el("button","Change skin");btn.className="act skin";btn.type="button";
   btn.onclick=()=>{
     const d=document.createElement("dialog"),champ=document.createElement("select"),grid=el("div",""),msg=el("p",""),row=el("div",""),auto=el("button","Use automatic"),close=el("button","Close");
     d.className="cardbox skinbox";grid.className="skins";row.className="row";auto.type=close.type="button";champ.setAttribute("aria-label","Champion");
@@ -876,8 +890,7 @@ const discords=new Map();
 function laneEditor(id){
   const a=approved[id];if(!owner||!a)return[];
   const box=el("div",""),has=a.lanes||roles;box.style.cssText="display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.75rem 0";
-  box.append(el("strong","Lanes this player can join"),...roles.map(r=>{const on=has.includes(r),b=el("button",r);b.type="button";b.setAttribute("aria-pressed",on);
-    if(!on)b.style.cssText="background:var(--card);color:var(--ink);opacity:.6";
+  box.append(el("strong","Lanes this player can join"),...roles.map(r=>{const on=has.includes(r),b=el("button",r);b.type="button";b.className="lanechip";b.setAttribute("aria-pressed",on);b.prepend(icon(r));
     b.onclick=()=>{const lanes=on?has.filter(x=>x!==r):[...has,r];if(!lanes.length)return say("A player needs at least one lane.");
       write(async()=>{await db.doc("approved/"+id).set({...a,lanes});approved={...approved,[id]:{...a,lanes}};profile()},"Saved.")};return b}));
   return[box];
