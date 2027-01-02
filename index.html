@@ -1373,8 +1373,14 @@ ask();
   // Wild Rift's own skins, listed by the League wiki
   window.wildSkins=async name=>{
     const q=new URLSearchParams({action:"query",generator:"allimages",gaiprefix:name+" ",gailimit:"500",prop:"imageinfo",iiprop:"url",iiurlwidth:"240",format:"json",origin:"*"});
-    const j=await (await fetch("https://wiki.leagueoflegends.com/en-us/api.php?"+q)).json();
-    const files=new Map(Object.values(j.query?.pages||{}).map(p=>[p.title.replace(/^File:/,"").replaceAll("_"," "),p.imageinfo?.[0]]));
+    // the wiki answers in pages: keep asking until it has sent everything
+    const files=new Map();
+    for(let more={},asks=0;more&&asks<30;asks++){
+      const j=await (await fetch("https://wiki.leagueoflegends.com/en-us/api.php?"+new URLSearchParams([...q,...Object.entries(more)]))).json();
+      if(j.error)throw new Error(j.error.info);
+      Object.values(j.query?.pages||{}).forEach(p=>{const file=p.title.replace(/^File:/,"").replaceAll("_"," ");if(p.imageinfo?.[0])files.set(file,p.imageinfo[0])});
+      more=j.continue;
+    }
     return [...files].flatMap(([file,info])=>{const m=file.match(/^(.+)Skin WR\.jpg$/);if(!m||!info||!m[1].startsWith(name+" "))return[];
       const skin=m[1].slice(name.length+1),round=files.get(m[1]+"Circle WR.png");
       return[{title:skin.replace(/([a-z])([A-Z])/g,"$1 $2"),pic:info.thumburl||info.url,src:info.url,icon:round?.url||info.thumburl||info.url}]})};
