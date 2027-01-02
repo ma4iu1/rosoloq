@@ -215,8 +215,6 @@ nav a[href="#apply"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//ww
 nav a[href="#rules"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%203h12v18H6zM9%208h6M9%2012h6M9%2016h4%27/%3E%3C/svg%3E")}
 nav a[target]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16v11H10l-5%204v-4H4z%27/%3E%3C/svg%3E")}
 }
-[id^="page-"]:not([hidden]){animation:pagein .28s ease-out}@keyframes pagein{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){[id^="page-"]{animation:none!important}}
 @media(max-width:600px){
 .tier{gap:.6rem}.tier>strong{width:1.6rem;font-size:2.6rem}.tier>div{gap:.35rem;flex:1;min-width:0;align-content:flex-start}
 .tier>div>button.icon{width:calc((100% - 1.4rem)/5);height:auto;aspect-ratio:1;border-width:1px}
@@ -237,7 +235,6 @@ nav a[target]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.or
 h1 .tag{opacity:.55;font-size:.6em}
 @media(max-width:600px){#page-player h1 .tag{display:none}}
 @media(max-width:600px){html,body,main{overflow-x:clip}body{touch-action:pan-y pinch-zoom}}
-.swiped [id^="page-"]{animation:none!important}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -1485,11 +1482,16 @@ ask();
 </script>
 <script>
 // on phones, swipe left or right to move along the menu: the page follows your finger
-(()=>{let x=0,y=0,t=0,dx=0,page=null,drag=false,busy=false,target=null;
+(()=>{let x=0,y=0,t=0,dx=0,page=null,drag=false,busy=false,target=null,arriving=null;
   const ease="cubic-bezier(.22,.8,.3,1)",still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const current=()=>[...document.querySelectorAll('[id^="page-"]')].find(n=>!n.hidden);
   const sideways=n=>{for(;n&&n!==document.body;n=n.parentElement){if(n.matches("input,textarea,select,dialog,nav,.mmrgraph"))return true;
     if(n.scrollWidth>n.clientWidth+5&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
+  // runs right after the new page is shown and before it is drawn, so nothing flashes
+  addEventListener("hashchange",()=>{const now=current(),from=arriving;arriving=null;
+    if(!from){if(now)move(now,{opacity:0},{opacity:1},280);return}
+    from.old.style.transform="";from.old.style.opacity="";busy=false;scrollTo(0,0);
+    if(now)move(now,{transform:"translateX("+-from.side*innerWidth*.35+"px)",opacity:0},{transform:"none",opacity:1},260)});
   // where a swipe would lead: left goes on along the menu, right goes back
   const to=d=>{const pages=[...document.querySelectorAll("nav a")].filter(a=>a.hash&&getComputedStyle(a).display!=="none").map(a=>a.hash);
     let at=pages.indexOf(location.hash||"#play");
@@ -1510,10 +1512,8 @@ ask();
     const old=page,next=target,side=dx<0?-1:1;page=null;drag=false;busy=true;
     const out=move(old,{transform:old.style.transform,opacity:old.style.opacity},{transform:"translateX("+side*innerWidth*.6+"px)",opacity:0},130);
     old.style.opacity="0";
-    out.onfinish=out.oncancel=()=>{document.documentElement.classList.add("swiped");location.hash=next;scrollTo(0,0);
-      setTimeout(()=>{old.style.transform="";old.style.opacity="";const now=current();busy=false;
-        if(now)move(now,{transform:"translateX("+-side*innerWidth*.35+"px)",opacity:0},{transform:"none",opacity:1},260);
-        setTimeout(()=>document.documentElement.classList.remove("swiped"),320)})}
+    let done=false;
+    out.onfinish=out.oncancel=()=>{if(done)return;done=true;arriving={old,side};location.hash=next};
   },{passive:true});
 })();
 </script>
