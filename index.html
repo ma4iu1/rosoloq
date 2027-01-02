@@ -136,6 +136,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #waiting{margin-top:2rem}#waiting h2{display:inline;margin-right:.6rem}#waitlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem 1rem;margin-top:1rem}#waitlist .whoname{display:flex;align-items:center;gap:.6rem;min-width:0}#waitlist [hidden]{display:none}#waitlist strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bigname{font-size:clamp(3rem,11vw,8rem);line-height:1;margin:1rem 0;overflow-wrap:anywhere}.startmmr{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.startmmr b{font-size:3.5rem;line-height:1}.startpips{display:flex;gap:6px}.startpips i{width:10px;height:40px;background:#8b93b833}.whois{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin:1.2rem 0}.whois span{display:flex;align-items:center;gap:.5rem}.whois small{border:1px solid var(--gold);color:var(--gold);padding:0 .35rem}.whois strong{overflow-wrap:anywhere;user-select:all}
 .whois .logo{width:22px;height:22px;flex:none;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}.whois .riot{background:#d32936;--logo:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/riotgames.svg")}.whois .discord{background:#5865f2;--logo:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/discord.svg")}
+.streak{display:inline-flex;align-items:center;gap:.15rem;margin-left:.35rem;flex:none;white-space:nowrap;font-size:.95rem;color:#ffa94d}
+.streak i{font-style:normal;display:inline-block;transform-origin:50% 90%;animation:burn 1.4s ease-in-out infinite alternate}
+.streak.s2{font-size:1.15rem;color:#ff6b3d}.streak.s2 i{animation-duration:.9s;filter:drop-shadow(0 0 5px #ff6b3d)}
+.streak.s3{font-size:1.35rem;color:#5cc8ff}.streak.s3 i{animation-duration:.65s;filter:hue-rotate(185deg) saturate(1.6) drop-shadow(0 0 7px #3db4ff)}
+.streak.s4{font-size:1.6rem;color:#d08bff}.streak.s4 i{animation-duration:.45s;filter:hue-rotate(250deg) saturate(1.8) drop-shadow(0 0 9px #b44dff) drop-shadow(0 0 3px #fff)}
+h1 .streak{font-size:.6em}
+@keyframes burn{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.18,1.28) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.streak i{animation:none!important}}
 </style>
 <main>
 <p style="font:700 2rem 'Barlow Condensed',sans-serif;margin:0 0 .5rem">Inhouse pe budget</p>
@@ -392,7 +400,7 @@ function render(){
   const ladderRow=(id,place)=>{
     const r=rec(id),li=el("li",""),who=el("span",""),sum=[0,0,0,0,0,0];li.dataset.name=r.name.toLowerCase();
     Object.values(r.by||{}).forEach(a=>a.forEach((n,q)=>sum[q]+=n));
-    who.className="whoname";who.append(avatar(r),el("strong",r.name));
+    who.className="whoname";who.append(avatar(r),el("strong",r.name),...flame(r));
     const lane=Object.entries(r.by||{}).sort((a,b)=>b[1][1]-a[1][1])[0]?.[0];
     if(lane){const i=icon(lane);i.setAttribute("aria-label",lane);i.removeAttribute("aria-hidden");i.style.cssText="width:18px;height:18px;flex:none";who.append(i)}
     let last;
@@ -620,7 +628,7 @@ function profile(){
   const avg=n=>(n/(g||1)).toFixed(1);
   const champs=Object.entries(r.c||{}).map(([name,lanes])=>{const v=Object.values(lanes);return{name,w:v.reduce((s,x)=>s+x[0],0),g:v.reduce((s,x)=>s+x[1],0)}}).sort((x,y)=>y.g-x.g||y.w-x.w).slice(0,3);
   const tiles=list=>{const row=el("div","");row.className="tiles";row.append(...list.map(([top,bottom,cls])=>{const d=el("div",""),b=el("strong",top);if(cls)b.className=cls;d.append(b,el("small",bottom));return d}));return row};
-  const h=el("h1",r.name);h.style.overflowWrap="anywhere";
+  const h=el("h1",r.name);h.style.overflowWrap="anywhere";h.append(...flame(r));
   const top=el("div","");top.className="hero";top.append(h,
     el("h2",placed(r)?rating(id)+" MMR · "+rank(rating(id)):"Placement "+games+" of "+PLACEMENT),
     el("p",(placed(r)?"#"+(ids.filter(i=>placed(rec(i))).indexOf(id)+1)+" of "+ids.filter(i=>placed(rec(i))).length+" · ":"")+r.w+" won, "+r.l+" lost, "+Math.round(100*r.w/(games||1))+"% · "+mvps+" MVP"));
@@ -632,6 +640,10 @@ function profile(){
     el("h2","Last 10"),(r.last||[]).length?((row)=>{row.classList.add("last");[...row.children].forEach((t,i)=>{t.className=r.last[i][1]?"win":"loss";t.tabIndex=0;t.setAttribute("role","button");t.onkeydown=e=>{if(e.key==="Enter")t.click()};t.onclick=()=>{if(histChamp){histChamp="";profile();box.querySelectorAll(".last > *")[i]?.click();return}const g=box.querySelectorAll("details details")[i];if(!g)return;g.parentElement.open=true;g.open=true;g.scrollIntoView({behavior:"smooth"})}});return row})(tiles(r.last.map(([c,won,k,d,a])=>[c||"No champion",k+" / "+d+" / "+a]))):el("p","No games yet."));
   history(id,box);
 }
+// wins in a row, counted from the newest game (r.last is newest first); shown from 2
+function flame(r){let n=0;for(const g of r.last||[]){if(!g[1])break;n++}
+  if(n<2)return[];const f=el("span",""),fire=el("i","🔥"),t=n>=7?4:n>=5?3:n>=3?2:1;f.className="streak s"+t;f.title=n+" wins in a row";fire.setAttribute("aria-hidden","true");
+  f.append(fire,el("b",n+((r.last.length===10&&n===10)?"+":"")));return[f]}
 let histOpen=false,openGames=new Set(),histChamp="",histWho="";
 // organiser only: the full Riot ID and the Discord name
 const discords=new Map();
